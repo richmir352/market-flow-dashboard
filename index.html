@@ -440,7 +440,7 @@
           const parsed = JSON.parse(cached);
           if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
             state.data = parsed;
-            badge.textContent = "Cached: " + (parsed.last_updated_utc || "");
+            badge.textContent = "Dataset: " + (parsed.last_updated_utc || "");
             render();
             return;
           }
@@ -451,7 +451,7 @@
         const fresh = await fetchFreshData();
         localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
         state.data = fresh;
-        badge.textContent = "Updated: " + (fresh.last_updated_utc || "");
+        badge.textContent = "Dataset: " + (fresh.last_updated_utc || "");
         render();
       } catch (err) {
         badge.textContent = "Waiting for market_data.json...";
