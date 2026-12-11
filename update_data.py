@@ -24,12 +24,17 @@ TICKERS = {
             {"name": "Industrials", "ticker": "XLI"},
         ],
     },
-    "Global": {
+        "Global": {
         "indices": [{"name": "All-Country World", "ticker": "ACWI"}],
         "sectors": [
+            {"name": "Global Consumer Staples", "ticker": "KXI"},
             {"name": "Global Healthcare", "ticker": "IXJ"},
-            {"name": "Global Tech", "ticker": "IXN"},
+            {"name": "Global Utilities", "ticker": "JXI"},
+            {"name": "Global Technology", "ticker": "IXN"},
             {"name": "Global Financials", "ticker": "IXG"},
+            {"name": "Global Energy", "ticker": "IXC"},
+            {"name": "Global Industrials", "ticker": "EXI"},
+            {"name": "Global Materials", "ticker": "MXI"},
         ],
     },
     "UK": {
