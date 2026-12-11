@@ -24,12 +24,14 @@ jobs:
         run: pip install yfinance
 
       - name: Fetch market data and build cache
-        run: python update_data.py
-
-      - name: Commit updated cache files
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add history_cache.json market_data.json
-          git commit -m "Update daily incremental market cache" || exit 0
+          python update_data.py
+          python update_screener.py
+
+      - name: Commit updated cache to repository
+        run: |
+          git config --local user.email "github-actions[bot]@https://github.com"
+          git config --local user.name "github-actions[bot]"
+          git add history_cache.json market_data.json screener_data.json
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update market flow & screener data"
           git push
