@@ -510,10 +510,15 @@
       const rotationSection = document.getElementById("rotation-section");
 
       if (sectors.length === 0) {
-        sectorSection.style.display = "none";
+        sectorSection.style.display = "block";
         rotationSection.style.display = "none";
+        document.getElementById("sector-grid").innerHTML =
+          '<div class="card"><div class="card-title">Single-country sector ETFs unavailable</div><div class="sub-metric">Public sector ETFs for ' +
+          state.market +
+          ' are pooled at the pan-European level. Select the <strong>Europe</strong> tab to view STOXX Europe 600 sector heatmaps and flows.</div></div>';
         return;
       }
+
 
       sectorSection.style.display = "block";
       rotationSection.style.display = "block";
