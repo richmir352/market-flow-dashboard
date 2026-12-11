@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quality & Value Stock Screener</title>
+  <title>Large-Cap Quality & Value Screener</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -25,7 +25,7 @@
       line-height: 1.5;
       padding: clamp(1rem, 3vw, 2rem);
     }
-    .container { max-width: 1440px; margin: 0 auto; }
+    .container { max-width: 1480px; margin: 0 auto; }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -86,12 +86,12 @@
       border: 1px solid var(--border);
       border-radius: 12px;
     }
-    table { width: 100%; border-collapse: collapse; min-width: 1180px; font-size: 0.86rem; }
-    th, td { padding: 0.75rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; min-width: 1260px; font-size: 0.85rem; }
+    th, td { padding: 0.75rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
     th {
       background: rgba(15, 23, 42, 0.65);
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       cursor: pointer;
@@ -100,29 +100,31 @@
     th:hover { color: var(--text); }
     tr:hover td { background: var(--surface-hover); }
     .ticker-badge { font-family: monospace; font-size: 0.8rem; color: #93c5fd; }
-    .def-tag {
+    .tag {
       display: inline-block;
       font-size: 0.68rem;
       padding: 0.1rem 0.45rem;
       border-radius: 4px;
-      background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
-      margin-left: 0.35rem;
+      margin-top: 0.25rem;
+      margin-right: 0.25rem;
     }
+    .tag-def { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .tag-flag { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
     .sub-text { display: block; font-size: 0.75rem; color: var(--muted); }
     .good { color: var(--good); font-weight: 600; }
     .warn { color: var(--warn); font-weight: 600; }
     .bad { color: var(--bad); }
     .score-pill {
       display: inline-block;
-      padding: 0.2rem 0.55rem;
+      padding: 0.22rem 0.55rem;
       border-radius: 6px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       background: rgba(59, 130, 246, 0.2);
       color: #93c5fd;
     }
-    .score-high { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .score-high { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .score-mid { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
     .disclaimer {
       margin-top: 1.5rem;
       font-size: 0.8rem;
@@ -135,8 +137,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>Quality & Value Stock Screener</h1>
-        <p class="subtitle">Multi-region scan for ROCE, FCF margins, sector-relative P/E, growth & analyst views</p>
+        <h1>Large-Cap Quality & Value Screener</h1>
+        <p class="subtitle">70-pt Business Quality + 30-pt Valuation model with multi-year ROCE, FCF yield & red-flag gates</p>
       </div>
       <div class="nav-group">
         <a href="index.html" class="nav-link">&larr; Market Flow Dashboard</a>
@@ -159,7 +161,8 @@
 
       <div class="toggle-group">
         <button class="pill toggle-btn" id="defensive-toggle">Defensive Large-Caps Only</button>
-        <button class="pill toggle-btn" id="quality-toggle">Top Score Only (&ge; 60)</button>
+        <button class="pill toggle-btn" id="quality-toggle">Strong Candidates (&ge; 75)</button>
+        <button class="pill toggle-btn" id="noflags-toggle">No Red Flags</button>
       </div>
     </div>
 
@@ -167,16 +170,16 @@
       <table>
         <thead>
           <tr>
-            <th data-sort="score">Score &#9662;</th>
-            <th data-sort="name">Company</th>
-            <th data-sort="market_cap_b">Mkt Cap</th>
-            <th data-sort="roce">ROCE</th>
-            <th data-sort="fcf_margin">FCF Margin</th>
-            <th data-sort="gross_margin">Gross Margin</th>
-            <th data-sort="forward_pe">Fwd P/E (vs Sector)</th>
-            <th data-sort="earn_growth">Forecast / Growth</th>
-            <th data-sort="div_yield">Yield & D/E</th>
-            <th data-sort="ytd_change">YTD</th>
+            <th data-sort="score">Total Score &#9662;</th>
+            <th data-sort="quality_score">Quality / Value</th>
+            <th data-sort="name">Company & Flags</th>
+            <th data-sort="avg_roce">Avg ROCE (20)</th>
+            <th data-sort="fcf_margin">FCF Margin (20)</th>
+            <th data-sort="fcf_yield">FCF Yield (10)</th>
+            <th data-sort="forward_pe">Valuation (20)</th>
+            <th data-sort="gross_margin">Gross Margin (10)</th>
+            <th data-sort="earn_growth">Growth (10)</th>
+            <th data-sort="net_debt_ebitda">Balance Sheet (10)</th>
             <th data-sort="target_upside">Analyst View</th>
           </tr>
         </thead>
@@ -185,7 +188,7 @@
     </div>
 
     <p class="disclaimer">
-      <strong>Informational purposes only — not investment advice.</strong> Candidates are pre-screened via Yahoo Finance across UK, US, European, and Canadian equities and scored on ROCE (&ge;15%, or &ge;11% for Utilities), FCF Margin (&ge;8%), Gross Margin (&ge;35%), Forward P/E at or below sector median, positive growth, and Debt/Equity (&lt;100%). Always verify figures against official company reports.
+      <strong>Screening research tool only — not financial advice.</strong> Bands: 85–100 Excellent Candidate · 75–84 Strong Candidate · 65–74 Worth Investigating · 50–64 Significant Weaknesses · &lt;50 Generally Avoid. Metrics are computed from public Yahoo Finance multi-year filings and consensus estimates; always verify against official annual reports.
     </p>
   </div>
 
@@ -194,7 +197,8 @@
     let filterRegion = "ALL";
     let filterSector = "ALL";
     let onlyDefensiveLarge = false;
-    let onlyTopScore = false;
+    let onlyStrong = false;
+    let hideFlags = false;
     let sortKey = "score";
     let sortAsc = false;
 
@@ -219,7 +223,8 @@
         if (filterRegion !== "ALL" && s.region !== filterRegion) return false;
         if (filterSector !== "ALL" && s.sector !== filterSector) return false;
         if (onlyDefensiveLarge && !s.is_defensive_large) return false;
-        if (onlyTopScore && s.score < 60) return false;
+        if (onlyStrong && s.score < 75) return false;
+        if (hideFlags && s.flags && s.flags.length > 0) return false;
         return true;
       });
 
@@ -232,42 +237,41 @@
 
       const tbody = document.getElementById("screener-body");
       tbody.innerHTML = rows.map(s => {
-        const capStr = s.market_cap_b ? '$' + s.market_cap_b.toFixed(1) + 'B' : '—';
-        const peComp = (s.forward_pe && s.sector_median_pe)
-          ? '<span class="' + (s.forward_pe <= s.sector_median_pe ? "good" : "warn") + '">' + s.forward_pe + 'x</span>' +
-            '<span class="sub-text">Sector: ' + s.sector_median_pe + 'x</span>'
+        const pillCls = s.score >= 75 ? "score-high" : (s.score >= 65 ? "score-mid" : "");
+        const capStr = s.market_cap_b ? '$' + s.market_cap_b.toFixed(0) + 'B' : '';
+        const defTag = s.is_defensive_large ? '<span class="tag tag-def">Defensive Large-Cap</span>' : '';
+        const flagTags = (s.flags || []).map(f => '<span class="tag tag-flag">' + f + '</span>').join("");
+
+        const fcfCons = s.fcf_tot_yrs > 0 ? '<span class="sub-text">Pos: ' + s.fcf_pos_yrs + '/' + s.fcf_tot_yrs + ' yrs</span>' : '';
+        const fyHtml = s.fcf_yield !== null
+          ? '<span class="' + (s.fcf_yield >= 5 ? "good" : (s.fcf_yield >= 3 ? "warn" : "bad")) + '">' + s.fcf_yield.toFixed(2) + '%</span>'
           : '<span class="sub-text">—</span>';
 
-        const growthHtml =
-          '<span>EPS: ' + fmtPct(s.earn_growth, 6, 0) + '</span>' +
-          '<span class="sub-text">Rev: ' + fmtPct(s.rev_growth, 5, 0) + '</span>';
+        const peStr = (s.forward_pe && s.sector_median_pe)
+          ? '<span class="' + (s.forward_pe <= s.sector_median_pe ? "good" : "warn") + '">' + s.forward_pe + 'x vs ' + s.sector_median_pe + 'x</span>'
+          : '<span class="sub-text">—</span>';
+        const evStr = s.ev_ebit !== null ? '<span class="sub-text">EV/EBIT: ' + s.ev_ebit + 'x</span>' : (s.trailing_pe ? '<span class="sub-text">Trail P/E: ' + s.trailing_pe + 'x</span>' : '');
 
-        const yieldStr = s.div_yield !== null ? s.div_yield.toFixed(2) + '%' : '—';
-        const debtVal = s.debt_to_equity !== null
-          ? '<span class="' + (s.debt_to_equity < 100 ? "good" : (s.debt_to_equity < 160 ? "warn" : "bad")) + '">' + s.debt_to_equity + '%</span>'
-          : '—';
-
-        const ytdHtml = s.ytd_change !== null
-          ? '<span class="' + (s.ytd_change >= 0 ? "good" : "bad") + '">' + (s.ytd_change > 0 ? "+" : "") + s.ytd_change.toFixed(1) + '%</span>'
-          : '—';
+        const ndStr = s.net_debt_ebitda !== null
+          ? '<span class="' + (s.net_debt_ebitda < 2 ? "good" : (s.net_debt_ebitda < 3 ? "warn" : "bad")) + '">' + s.net_debt_ebitda + 'x ND/EBITDA</span>'
+          : '<span class="sub-text">ND/EBITDA: —</span>';
+        const icStr = s.int_cov !== null ? '<span class="sub-text">Int Cov: ' + s.int_cov + 'x</span>' : (s.debt_to_equity !== null ? '<span class="sub-text">D/E: ' + s.debt_to_equity + '%</span>' : '');
 
         const upsideStr = s.target_upside !== null
           ? '<span class="sub-text">PT: ' + (s.target_upside > 0 ? "+" : "") + s.target_upside + '% (' + s.analyst_count + ')</span>'
           : '';
 
-        const defBadge = s.is_defensive_large ? '<span class="def-tag">Defensive Large-Cap</span>' : '';
-
         return '<tr>' +
-          '<td><span class="score-pill ' + (s.score >= 60 ? "score-high" : "") + '">' + s.score + '/100</span></td>' +
-          '<td><strong>' + s.name + '</strong> <span class="ticker-badge">' + s.ticker + '</span>' + defBadge + '<span class="sub-text">' + s.region + ' · ' + s.sector + '</span></td>' +
-          '<td>' + capStr + '</td>' +
-          '<td>' + fmtPct(s.roce, 15, 10) + '<span class="sub-text">ROE: ' + (s.roe !== null ? s.roe + '%' : '—') + '</span></td>' +
-          '<td>' + fmtPct(s.fcf_margin, 8, 4) + '</td>' +
-          '<td>' + fmtPct(s.gross_margin, 35, 20) + '<span class="sub-text">Op: ' + (s.op_margin !== null ? s.op_margin + '%' : '—') + '</span></td>' +
-          '<td>' + peComp + '</td>' +
-          '<td>' + growthHtml + '</td>' +
-          '<td>' + yieldStr + '<span class="sub-text">D/E: ' + debtVal + '</span></td>' +
-          '<td>' + ytdHtml + '</td>' +
+          '<td><span class="score-pill ' + pillCls + '">' + s.score + '/100</span><span class="sub-text">' + s.band + '</span></td>' +
+          '<td><strong>Q: ' + s.quality_score + '/70</strong><span class="sub-text">V: ' + s.value_score + '/30</span></td>' +
+          '<td><strong>' + s.name + '</strong> <span class="ticker-badge">' + s.ticker + '</span><span class="sub-text">' + s.region + ' · ' + s.sector + (capStr ? ' · ' + capStr : '') + '</span>' + defTag + flagTags + '</td>' +
+          '<td>' + fmtPct(s.avg_roce, 15, 10) + '<span class="sub-text">Latest: ' + (s.latest_roce !== null ? s.latest_roce + '%' : '—') + '</span></td>' +
+          '<td>' + fmtPct(s.fcf_margin, 8, 4) + fcfCons + '</td>' +
+          '<td>' + fyHtml + '</td>' +
+          '<td>' + peStr + evStr + '</td>' +
+          '<td>' + fmtPct(s.gross_margin, s.sector_median_gm || 35, 20) + '<span class="sub-text">Trend: ' + s.margin_trend + '</span></td>' +
+          '<td>EPS: ' + fmtPct(s.earn_growth, 5, 0) + '<span class="sub-text">Rev: ' + fmtPct(s.rev_growth, 5, 0) + '</span></td>' +
+          '<td>' + ndStr + icStr + '</td>' +
           '<td><strong>' + s.analyst_rating + '</strong>' + upsideStr + '</td>' +
         '</tr>';
       }).join("");
@@ -293,8 +297,14 @@
     });
 
     document.getElementById("quality-toggle").addEventListener("click", e => {
-      onlyTopScore = !onlyTopScore;
-      e.target.classList.toggle("active", onlyTopScore);
+      onlyStrong = !onlyStrong;
+      e.target.classList.toggle("active", onlyStrong);
+      renderTable();
+    });
+
+    document.getElementById("noflags-toggle").addEventListener("click", e => {
+      hideFlags = !hideFlags;
+      e.target.classList.toggle("active", hideFlags);
       renderTable();
     });
 
