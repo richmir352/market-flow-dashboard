@@ -344,11 +344,12 @@
         <div class="pill-scroll" id="market-pills">
           <button class="pill active" data-market="Global">Global</button>
           <button class="pill" data-market="USA">USA</button>
-          <button class="pill" data-market="UK">UK</button>
           <button class="pill" data-market="Canada">Canada</button>
-          <button class="pill" data-market="Germany">Germany</button>
           <button class="pill" data-market="Europe">Europe</button>
+          <button class="pill" data-market="UK">UK</button>
+          <button class="pill" data-market="Germany">Germany</button>
         </div>
+
       </div>
       <div class="filter-row">
         <span class="filter-label">Period</span>
@@ -444,7 +445,7 @@
   <script>
     const CACHE_KEY = "market_flow_dashboard_v6";
     const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-    const COUNTRY_KEYS = ["USA", "UK", "Canada", "Germany", "Europe"];
+    const COUNTRY_KEYS = ["USA", "Canada", "Europe", "UK", "Germany"];
     let state = { market: "Global", period: "1D", data: null };
 
     async function fetchFreshData() {
