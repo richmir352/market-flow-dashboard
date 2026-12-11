@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-11 22:09 UTC",
+  "updated_utc": "2026-12-11 23:38 UTC",
   "count": 107,
   "stocks": [
     {
@@ -342,17 +342,17 @@
       "total_fcf_years": 4,
       "gm_pct": 78.8,
       "gm_trend": "Improving",
-      "eps_growth_pct": 99.9,
+      "eps_growth_pct": 98.1,
       "rev_growth_pct": 4.7,
       "nd_ebitda": 1.64,
       "int_cov": 15.3,
       "fwd_pe": 15.9,
-      "trail_pe": 31.8,
+      "trail_pe": 31.5,
       "ev_ebit": 16.6,
       "fcf_yield": 6.14,
       "div_yield": 2.79,
       "analyst_rating": "Hold",
-      "upside_pct": -0.4,
+      "upside_pct": -0.3,
       "analyst_count": 22,
       "sector_median_pe": 16.4,
       "sector_median_gm": 70.3,
