@@ -1,0 +1,30 @@
+{
+  "timestamp": 1796985882563,
+  "last_updated_utc": "2026-12-11 10:44 UTC",
+  "markets": {
+    "USA": {
+      "indices": [],
+      "sectors": []
+    },
+    "Global": {
+      "indices": [],
+      "sectors": []
+    },
+    "UK": {
+      "indices": [],
+      "sectors": []
+    },
+    "Canada": {
+      "indices": [],
+      "sectors": []
+    },
+    "Germany": {
+      "indices": [],
+      "sectors": []
+    },
+    "Europe": {
+      "indices": [],
+      "sectors": []
+    }
+  }
+}
