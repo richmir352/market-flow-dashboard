@@ -18,9 +18,9 @@ REGIONS = [
 ]
 
 DEFENSIVE_SECTORS = {"Consumer Defensive", "Consumer Staples", "Healthcare", "Utilities"}
+SPECIAL_SECTORS = {"Financial Services", "Real Estate"}
 
-
-def run_screen(query, region_label, seen, candidates, limit=30):
+def run_screen(query, region_label, seen, candidates, limit=20):
     try:
         res = yf.screen(query, sortField="returnonequity.lasttwelvemonths", sortAsc=False, size=limit)
         quotes = res.get("quotes", []) if isinstance(res, dict) else []
@@ -32,14 +32,13 @@ def run_screen(query, region_label, seen, candidates, limit=30):
     except Exception as e:
         print(f"Screen error for {region_label}: {e}")
 
-
 def discover_candidates():
-    """Discovers large-cap defensive leaders plus top all-sector quality compounders across regions."""
+    """Focuses on large-cap (> $10B) defensive leaders and all-sector quality compounders."""
     seen = set()
     candidates = []
 
     for reg in REGIONS:
-        # Pass 1: Large-cap defensive sectors (> $10B market cap)
+        # Pass 1: Large-cap defensive sectors (> $10B)
         defensive_query = EquityQuery(
             "and",
             [
@@ -53,71 +52,109 @@ def discover_candidates():
                         EquityQuery("eq", ["sector", "Utilities"]),
                     ],
                 ),
-                EquityQuery("gt", ["returnonequity.lasttwelvemonths", 10]),
-                EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 38]),
+                EquityQuery("gt", ["returnonequity.lasttwelvemonths", 8]),
+                EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 45]),
             ],
         )
-        run_screen(defensive_query, reg["label"], seen, candidates, limit=20)
+        run_screen(defensive_query, reg["label"], seen, candidates, limit=18)
 
-        # Pass 2: Broad quality & value across all sectors (> $2B market cap)
+        # Pass 2: Large-cap quality compounders across all sectors (> $10B)
         broad_query = EquityQuery(
             "and",
             [
                 EquityQuery("eq", ["region", reg["code"]]),
-                EquityQuery("gt", ["intradaymarketcap", 2_000_000_000]),
+                EquityQuery("gt", ["intradaymarketcap", 10_000_000_000]),
                 EquityQuery("gt", ["returnonequity.lasttwelvemonths", 14]),
-                EquityQuery("gt", ["grossprofitmargin.lasttwelvemonths", 25]),
-                EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 35]),
+                EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 40]),
             ],
         )
-        run_screen(broad_query, reg["label"], seen, candidates, limit=25)
+        run_screen(broad_query, reg["label"], seen, candidates, limit=18)
 
     return candidates
 
-
-def safe_get(df, row_names):
+def get_series(df, row_names):
     if df is None or df.empty:
-        return None
+        return []
     for name in row_names:
         if name in df.index:
-            val = df.loc[name].dropna()
-            if not val.empty:
-                return float(val.iloc[0])
-    return None
+            vals = df.loc[name].dropna().tolist()
+            if vals:
+                return [float(v) for v in vals]
+    return []
 
-
-def compute_roce(t):
+def compute_multiyear_roce(inc, bs):
     try:
-        inc = t.income_stmt
-        bs = t.balance_sheet
-        ebit = safe_get(inc, ["EBIT", "Operating Income", "Total Operating Income As Reported"])
-        total_assets = safe_get(bs, ["Total Assets"])
-        curr_liab = safe_get(bs, ["Current Liabilities", "Total Current Liabilities"])
-        if ebit is not None and total_assets is not None and curr_liab is not None:
-            cap_employed = total_assets - curr_liab
-            if cap_employed > 0:
-                return round((ebit / cap_employed) * 100, 1)
+        ebit_s = get_series(inc, ["EBIT", "Operating Income", "Total Operating Income As Reported"])
+        assets_s = get_series(bs, ["Total Assets"])
+        liab_s = get_series(bs, ["Current Liabilities", "Total Current Liabilities"])
+        n = min(len(ebit_s), len(assets_s), len(liab_s), 4)
+        roces = []
+        for i in range(n):
+            cap_emp = assets_s[i] - liab_s[i]
+            if cap_emp > 0:
+                roces.append((ebit_s[i] / cap_emp) * 100)
+        if roces:
+            return round(sum(roces) / len(roces), 1), round(roces[0], 1), len(roces)
     except Exception:
         pass
-    return None
+    return None, None, 0
 
-
-def compute_fcf_margin(t, info):
+def compute_fcf_stats(cf, inc, info, mkt_cap):
     try:
-        fcf = info.get("freeCashflow")
-        rev = info.get("totalRevenue")
-        if fcf is None:
-            cf = t.cashflow
-            fcf = safe_get(cf, ["Free Cash Flow"])
-        if rev is None:
-            inc = t.income_stmt
-            rev = safe_get(inc, ["Total Revenue", "Operating Revenue"])
-        if fcf is not None and rev is not None and rev > 0:
-            return round((fcf / rev) * 100, 1)
+        fcf_s = get_series(cf, ["Free Cash Flow"])
+        rev_s = get_series(inc, ["Total Revenue", "Operating Revenue"])
+
+        latest_fcf = fcf_s[0] if fcf_s else info.get("freeCashflow")
+        latest_rev = rev_s[0] if rev_s else info.get("totalRevenue")
+
+        fcf_margin = round((latest_fcf / latest_rev) * 100, 1) if (latest_fcf is not None and latest_rev and latest_rev > 0) else None
+        fcf_yield = round((latest_fcf / mkt_cap) * 100, 2) if (latest_fcf is not None and mkt_cap and mkt_cap > 0) else None
+
+        years_checked = min(len(fcf_s), 4)
+        pos_years = sum(1 for x in fcf_s[:years_checked] if x > 0)
+        return fcf_margin, fcf_yield, pos_years, years_checked
+    except Exception:
+        return None, None, 0, 0
+
+def compute_margin_trend(inc):
+    try:
+        gp_s = get_series(inc, ["Gross Profit"])
+        rev_s = get_series(inc, ["Total Revenue", "Operating Revenue"])
+        n = min(len(gp_s), len(rev_s), 3)
+        margins = [(gp_s[i] / rev_s[i]) * 100 for i in range(n) if rev_s[i] > 0]
+        if len(margins) >= 2:
+            diff = margins[0] - margins[-1]
+            if diff >= 1.5:
+                return "Improving"
+            elif diff <= -1.5:
+                return "Falling"
+            return "Stable"
     except Exception:
         pass
-    return None
+    return "—"
 
+def compute_balance_sheet_metrics(inc, bs, info):
+    try:
+        ebit_s = get_series(inc, ["EBIT", "Operating Income"])
+        int_s = get_series(inc, ["Interest Expense", "Interest Expense Non Operating"])
+        ebitda = info.get("ebitda")
+        total_debt = info.get("totalDebt")
+        total_cash = info.get("totalCash") or 0
+
+        net_debt_ebitda = None
+        if total_debt is not None and ebitda and ebitda > 0:
+            net_debt_ebitda = round((total_debt - total_cash) / ebitda, 2)
+
+        int_cov = None
+        if ebit_s and int_s and abs(int_s[0]) > 0:
+            int_cov = round(ebit_s[0] / abs(int_s[0]), 1)
+
+        ev = info.get("enterpriseValue")
+        ev_ebit = round(ev / ebit_s[0], 1) if (ev and ebit_s and ebit_s[0] > 0) else None
+
+        return net_debt_ebitda, int_cov, ev_ebit
+    except Exception:
+        return None, None, None
 
 def compute_ytd_change(t):
     try:
@@ -131,7 +168,6 @@ def compute_ytd_change(t):
         pass
     return None
 
-
 def analyze_stock(item):
     ticker = item["ticker"]
     t = yf.Ticker(ticker)
@@ -141,18 +177,23 @@ def analyze_stock(item):
     sector = info.get("sector") or "Other"
     price = info.get("currentPrice") or info.get("regularMarketPrice")
     mkt_cap = info.get("marketCap") or 0
-    mkt_cap_b = round(mkt_cap / 1_000_000_000, 2) if mkt_cap else None
+    mkt_cap_b = round(mkt_cap / 1_000_000_000, 1) if mkt_cap else None
 
-    is_large_cap = mkt_cap >= 10_000_000_000
-    is_defensive = sector in DEFENSIVE_SECTORS
+    inc = t.income_stmt
+    bs = t.balance_sheet
+    cf = t.cashflow
 
-    roce = compute_roce(t)
-    fcf_margin = compute_fcf_margin(t, info)
+    avg_roce, latest_roce, roce_yrs = compute_multiyear_roce(inc, bs)
+    fcf_margin, fcf_yield, fcf_pos_yrs, fcf_tot_yrs = compute_fcf_stats(cf, inc, info, mkt_cap)
+    margin_trend = compute_margin_trend(inc)
+    net_debt_ebitda, int_cov, ev_ebit = compute_balance_sheet_metrics(inc, bs, info)
+
     gross_margin = round(info["grossMargins"] * 100, 1) if info.get("grossMargins") is not None else None
-    op_margin = round(info["operatingMargins"] * 100, 1) if info.get("operatingMargins") is not None else None
     roe = round(info["returnOnEquity"] * 100, 1) if info.get("returnOnEquity") is not None else None
-
+    trailing_pe = round(info["trailingPE"], 1) if info.get("trailingPE") else None
     forward_pe = round(info["forwardPE"], 1) if info.get("forwardPE") else None
+    peg = round(info["pegRatio"], 2) if info.get("pegRatio") else None
+
     rev_growth = round(info["revenueGrowth"] * 100, 1) if info.get("revenueGrowth") is not None else None
     earn_growth = round(info["earningsGrowth"] * 100, 1) if info.get("earningsGrowth") is not None else None
     debt_to_equity = round(info["debtToEquity"], 1) if info.get("debtToEquity") is not None else None
@@ -162,34 +203,68 @@ def analyze_stock(item):
     rec_key = (info.get("recommendationKey") or "none").replace("_", " ").title()
     analyst_count = info.get("numberOfAnalystOpinions") or 0
     target_price = info.get("targetMeanPrice")
-    upside = None
-    if price and target_price and price > 0:
-        upside = round(((target_price - price) / price) * 100, 1)
+    upside = round(((target_price - price) / price) * 100, 1) if (price and target_price and price > 0) else None
+
+    # Pre-scoring red-flag audit
+    flags = []
+    is_special = sector in SPECIAL_SECTORS
+    if is_special:
+        flags.append("Sector-Specific Balance Sheet")
+    else:
+        if fcf_tot_yrs >= 3 and fcf_pos_yrs <= 1:
+            flags.append("Inconsistent FCF")
+        if (net_debt_ebitda is not None and net_debt_ebitda > 3.5) or (int_cov is not None and int_cov < 2.5):
+            flags.append("High Leverage / Low Coverage")
+    if earn_growth is not None and earn_growth < -10:
+        flags.append("Earnings Deterioration")
+    if (forward_pe is not None and forward_pe > 35) or (fcf_yield is not None and fcf_yield < 2.0 and not is_special):
+        flags.append("Rich Valuation")
 
     return {
         "ticker": ticker,
         "name": name,
         "region": item["region"],
         "sector": sector,
-        "is_defensive_large": bool(is_large_cap and is_defensive),
+        "is_defensive_large": bool(mkt_cap >= 10_000_000_000 and sector in DEFENSIVE_SECTORS),
+        "is_special_sector": is_special,
         "market_cap_b": mkt_cap_b,
         "price": round(price, 2) if price else None,
-        "roce": roce,
-        "fcf_margin": fcf_margin,
-        "gross_margin": gross_margin,
-        "op_margin": op_margin,
+        "avg_roce": avg_roce,
+        "latest_roce": latest_roce,
         "roe": roe,
+        "fcf_margin": fcf_margin,
+        "fcf_yield": fcf_yield,
+        "fcf_pos_yrs": fcf_pos_yrs,
+        "fcf_tot_yrs": fcf_tot_yrs,
+        "gross_margin": gross_margin,
+        "margin_trend": margin_trend,
+        "trailing_pe": trailing_pe,
         "forward_pe": forward_pe,
+        "peg": peg,
+        "ev_ebit": ev_ebit,
         "rev_growth": rev_growth,
         "earn_growth": earn_growth,
+        "net_debt_ebitda": net_debt_ebitda,
+        "int_cov": int_cov,
         "debt_to_equity": debt_to_equity,
-        "div_yield": div_yield,
+                "div_yield": div_yield,
         "ytd_change": ytd_change,
         "analyst_rating": rec_key,
         "analyst_count": analyst_count,
         "target_upside": upside,
+        "flags": flags,
     }
 
+def score_band(total):
+    if total >= 85:
+        return "Excellent Candidate"
+    if total >= 75:
+        return "Strong Candidate"
+    if total >= 65:
+        return "Worth Investigating"
+    if total >= 50:
+        return "Significant Weaknesses"
+    return "Generally Avoid"
 
 def main():
     candidates = discover_candidates()
@@ -203,57 +278,105 @@ def main():
             print(f"Skipping {item['ticker']}: {e}")
 
     sector_pes = {}
+    sector_gms = {}
     for r in results:
         if r["forward_pe"] and 0 < r["forward_pe"] < 150:
             sector_pes.setdefault(r["sector"], []).append(r["forward_pe"])
+        if r["gross_margin"] is not None and r["gross_margin"] > 0:
+            sector_gms.setdefault(r["sector"], []).append(r["gross_margin"])
 
-    sector_medians = {
-        sec: round(statistics.median(vals), 1) for sec, vals in sector_pes.items() if vals
-    }
+    sector_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_pes.items() if vals}
+    gm_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_gms.items() if vals}
 
     for r in results:
-        sec_med = sector_medians.get(r["sector"])
-        r["sector_median_pe"] = sec_med
-        score = 0
+        sec_pe = sector_medians.get(r["sector"])
+        sec_gm = gm_medians.get(r["sector"])
+        r["sector_median_pe"] = sec_pe
+        r["sector_median_gm"] = sec_gm
 
-        # ROCE (Utilities get credit at 11%+, others at 15%+)
-        roce_target = 11 if r["sector"] == "Utilities" else 15
-        if r["roce"] is not None and r["roce"] >= roce_target:
-            score += 25
-        elif r["roce"] is not None and r["roce"] >= 10:
-            score += 12
+        # --- PART 1: QUALITY SCORE (0-70 pts) ---
+        q_score = 0
 
-        # FCF Margin (>= 8% full points)
-        if r["fcf_margin"] is not None and r["fcf_margin"] >= 8:
-            score += 20
-        elif r["fcf_margin"] is not None and r["fcf_margin"] >= 4:
-            score += 10
+        # 1. Multi-Year ROCE (20 pts)
+        roce_val = r["avg_roce"] if r["avg_roce"] is not None else r["latest_roce"]
+        roce_full = 11 if r["sector"] == "Utilities" else 15
+        roce_half = 8 if r["sector"] == "Utilities" else 10
+        if roce_val is not None:
+            if roce_val >= roce_full:
+                q_score += 20
+            elif roce_val >= roce_half:
+                q_score += 10
 
-        # Gross Margin (>= 35% full points)
-        if r["gross_margin"] is not None and r["gross_margin"] >= 35:
-            score += 15
-        elif r["gross_margin"] is not None and r["gross_margin"] >= 20:
-            score += 8
+        # 2. Free Cash Flow Generation & Consistency (20 pts)
+        if r["fcf_margin"] is not None:
+            consistent_ok = r["fcf_tot_yrs"] < 3 or r["fcf_pos_yrs"] >= 3
+            if r["fcf_margin"] >= 8 and consistent_ok:
+                q_score += 20
+            elif r["fcf_margin"] >= 4 and r["fcf_pos_yrs"] >= 2:
+                q_score += 10
 
-        # Forward P/E vs Sector Median
-        if r["forward_pe"] and sec_med and r["forward_pe"] <= sec_med:
-            score += 20
-        elif r["forward_pe"] and sec_med and r["forward_pe"] <= sec_med * 1.15:
-            score += 10
+        # 3. Sector-Relative Gross Margin & Trend (10 pts)
+        if r["gross_margin"] is not None and sec_gm:
+            if r["gross_margin"] >= sec_gm and r["margin_trend"] != "Falling":
+                q_score += 10
+            elif r["gross_margin"] >= sec_gm * 0.85:
+                q_score += 5
 
-        # Forecast / Growth
-        if (r["earn_growth"] is not None and r["earn_growth"] > 5) or (
-            r["rev_growth"] is not None and r["rev_growth"] > 5
-        ):
-            score += 10
+        # 4. Balanced Growth (10 pts)
+        eg = r["earn_growth"]
+        rg = r["rev_growth"]
+        if eg is not None and rg is not None and eg > 5 and rg > 5:
+            q_score += 10
+        elif ((eg is not None and eg > 5 and (rg is None or rg >= 0)) or
+              (rg is not None and rg > 5 and (eg is None or eg >= 0))):
+            q_score += 5
 
-        # Balance Sheet Safety (Debt / Equity < 100%)
-        if r["debt_to_equity"] is not None and r["debt_to_equity"] < 100:
-            score += 10
+        # 5. Balance Sheet Safety (10 pts)
+        nd_eb = r["net_debt_ebitda"]
+        ic = r["int_cov"]
+        if nd_eb is not None and ic is not None:
+            if nd_eb < 2.0 and ic > 5.0:
+                q_score += 10
+            elif nd_eb < 3.0 and ic > 3.0:
+                q_score += 5
+        elif r["debt_to_equity"] is not None and r["debt_to_equity"] < 100:
+            q_score += 5
 
-        r["score"] = score
+        # --- PART 2: VALUATION SCORE (0-30 pts) ---
+        v_score = 0
 
-    results.sort(key=lambda x: (x["score"], x["is_defensive_large"]), reverse=True)
+        # 6. Forward P/E vs Sector Median (10 pts)
+        fpe = r["forward_pe"]
+        tpe = r["trailing_pe"]
+        if fpe and sec_pe:
+            if fpe <= sec_pe:
+                v_score += 10
+            elif fpe <= sec_pe * 1.15:
+                v_score += 5
+
+        # 7. Historical / Multiple Compression & EV/EBIT (10 pts)
+        ev_eb = r["ev_ebit"]
+        peg = r["peg"]
+        if fpe and tpe and fpe < tpe and ((peg and peg <= 1.5) or (ev_eb and ev_eb <= 14)):
+            v_score += 10
+        elif (fpe and tpe and fpe <= tpe) or (ev_eb and ev_eb <= 18):
+            v_score += 5
+
+        # 8. Free Cash Flow Yield (10 pts)
+        fy = r["fcf_yield"]
+        if fy is not None:
+            if fy >= 5.0:
+                v_score += 10
+            elif fy >= 3.0:
+                v_score += 5
+
+        total_score = q_score + v_score
+        r["quality_score"] = q_score
+        r["value_score"] = v_score
+        r["score"] = total_score
+        r["band"] = score_band(total_score)
+
+    results.sort(key=lambda x: (x["score"], x["value_score"], x["is_defensive_large"]), reverse=True)
 
     output = {
         "last_updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -265,6 +388,6 @@ def main():
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
 
-
 if __name__ == "__main__":
     main()
+
