@@ -210,11 +210,11 @@
       font-size: 0.72rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--muted);
+      color: opacity: 0.85;
     }
-    .ticker { font-size: 0.8rem; color: var(--muted); font-family: monospace; }
+    .ticker { font-size: 0.8rem; color: opacity: 0.85; font-family: monospace; }
     .metric-big { font-size: 1.45rem; font-weight: 700; margin: 0.15rem 0; }
-    .sub-metric { font-size: 0.85rem; color: var(--muted); }
+    .sub-metric { font-size: 0.85rem; color: opacity: 0.85; }
 
     .rotation-list {
       display: grid;
@@ -372,8 +372,8 @@
         <div class="legend">
           <span style="background: var(--strong-fall);">Strong fall</span>
           <span style="background: var(--mod-fall);">Moderate fall</span>
-          <span style="background: var(--small-fall);">Small fall</span>
-          <span style="background: var(--small-rise);">Small rise</span>
+          <span style="background: var(--small-fall); color: #0f172a;">Small fall</span>
+          <span style="background: var(--small-rise); color: #0f172a;">Small rise</span>
           <span style="background: var(--mod-rise);">Moderate rise</span>
           <span style="background: var(--strong-rise);">Strong rise</span>
         </div>
@@ -479,14 +479,14 @@
       }
     }
 
-    function getHeatStyle(pct) {
-      if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)" };
-      if (pct >= 1.5) return { bg: "var(--mod-rise)", border: "var(--mod-rise-border)" };
-      if (pct >= 0) return { bg: "var(--small-rise)", border: "var(--small-rise-border)" };
-      if (pct > -1.5) return { bg: "var(--small-fall)", border: "var(--small-fall-border)" };
-      if (pct > -4) return { bg: "var(--mod-fall)", border: "var(--mod-fall-border)" };
-      return { bg: "var(--strong-fall)", border: "var(--strong-fall-border)" };
-    }
+     function getHeatStyle(pct) {
+       if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)", text: "#f8fafc" };
+       if (pct >= 1.5) return { bg: "var(--mod-rise)", border: "var(--mod-rise-border)", text: "#f8fafc" };
+       if (pct >= 0) return { bg: "var(--small-rise)", border: "var(--small-rise-border)", text: "#0f172a" };
+       if (pct > -1.5) return { bg: "var(--small-fall)", border: "var(--small-fall-border)", text: "#0f172a" };
+       if (pct > -4) return { bg: "var(--mod-fall)", border: "var(--mod-fall-border)", text: "#f8fafc" };
+       return { bg: "var(--strong-fall)", border: "var(--strong-fall-border)", text: "#f8fafc" };
+     }
 
     function getActiveViewData() {
       const markets = state.data && state.data.markets ? state.data.markets : {};
@@ -519,7 +519,7 @@
         const sign = val > 0 ? "+" : "";
         const style = getHeatStyle(val);
         const regionHtml = idx.region ? '<span class="region-tag">' + idx.region + '</span>' : '';
-        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';">' +
+        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';color:' + style.text + ';">' +
           regionHtml +
           '<div class="card-top"><span class="card-title">' + idx.name + '</span><span class="ticker">' + idx.ticker + '</span></div>' +
           '<div class="metric-big">' + sign + val.toFixed(2) + '%</div>' +
@@ -557,7 +557,7 @@
         const ret = sec.returns[p] || 0;
         const flow = sec.flows[p] || 0;
         const style = getHeatStyle(ret);
-        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';">' +
+        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';color:' + style.text + ';">' +
           '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">' + sec.ticker + '</span></div>' +
           '<div class="metric-big">' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</div>' +
           '<div class="sub-metric">Est. Net Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div></div>';
