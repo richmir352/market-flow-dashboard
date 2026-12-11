@@ -354,9 +354,9 @@
       <div class="filter-row">
         <span class="filter-label">Period</span>
         <div class="pill-scroll" id="period-pills">
-          <button class="pill" data-period="1D">Day</button>
+          <button class="pill active" data-period="1D">Day</button>
           <button class="pill" data-period="1W">1 Week</button>
-          <button class="pill active" data-period="1M">1 Month</button>
+          <button class="pill" data-period="1M">1 Month</button>
           <button class="pill" data-period="3M">3 Months</button>
           <button class="pill" data-period="6M">6 Months</button>
           <button class="pill" data-period="YTD">YTD</button>
@@ -445,7 +445,7 @@
     const CACHE_KEY = "market_flow_dashboard_v6";
     const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
     const COUNTRY_KEYS = ["USA", "UK", "Canada", "Germany", "Europe"];
-    let state = { market: "Global", period: "1M", data: null };
+    let state = { market: "Global", period: "1D", data: null };
 
     async function fetchFreshData() {
       const response = await fetch("market_data.json?t=" + Date.now(), { cache: "no-store" });
