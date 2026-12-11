@@ -202,7 +202,6 @@ def main():
                     }
                 )
 
-       
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f)
 
