@@ -533,13 +533,13 @@
       const sectorSection = document.getElementById("sector-section");
       const rotationSection = document.getElementById("rotation-section");
 
-            const existingCaption = document.getElementById("sector-caption");
+      const existingCaption = document.getElementById("sector-caption");
       if (existingCaption) existingCaption.remove();
 
-      if (sectors.length === 0) {
-        sectorSection.style.display = "block";
-        rotationSection.style.display = "block";
+      sectorSection.style.display = "block";
+      rotationSection.style.display = "block";
 
+      if (sectors.length > 0 && sectors.every(sec => sec.unavailable)) {
         const caption = document.createElement("p");
         caption.id = "sector-caption";
         caption.className = "section-caption";
@@ -548,24 +548,7 @@
           state.market +
           " at this time. Select Europe for regional STOXX Europe 600 sector data.";
         sectorSection.insertBefore(caption, document.getElementById("sector-grid"));
-
-                const placeholders = ["Consumer Staples", "Healthcare", "Financials", "Technology", "Energy", "Industrials"];
-        document.getElementById("sector-grid").innerHTML = placeholders.map(name =>
-          '<div class="card card-blank">' +
-          '<div class="card-top"><span class="card-title">' + name + '</span><span class="ticker">N/A</span></div>' +
-          '<div class="metric-big" style="color: var(--muted);">—</div>' +
-          '<div class="sub-metric">No local sector data available</div></div>'
-        ).join("");
-
-        document.getElementById("rotation-grid").innerHTML =
-          '<div class="card card-blank">' +
-          '<div class="card-title">No rotation signals available for ' + state.market + '</div>' +
-          '<div class="sub-metric">Sector price and money flow comparisons cannot be calculated without local sector ETF feeds.</div></div>';
-        return;
       }
-
-      sectorSection.style.display = "block";
-      rotationSection.style.display = "block";
 
       document.getElementById("sector-grid").innerHTML = sectors.map(sec => {
         if (sec.unavailable) {
