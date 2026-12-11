@@ -433,7 +433,7 @@
     </footer>
   </div>
   <script>
-    const CACHE_KEY = "market_flow_dashboard_v5";
+    const CACHE_KEY = "market_flow_dashboard_v6";
     const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
     const COUNTRY_KEYS = ["USA", "UK", "Canada", "Germany", "Europe"];
     let state = { market: "Global", period: "1M", data: null };
@@ -538,18 +538,40 @@
         sectorSection.insertBefore(caption, document.getElementById("sector-grid"));
 
         const placeholders = ["Consumer Staples", "Healthcare", "Financials", "Technology", "Energy", "Industrials"];
-        document.getElementById("sector-grid").innerHTML = placeholders.map(name =>
-          '<div class="card card-blank">' +
-          '<div class="card-top"><span class="card-title">' + name + '</span><span class="ticker">N/A</span></div>' +
-          '<div class="metric-big" style="color: var(--muted);">—</div>' +
-          '<div class="sub-metric">No local sector data available</div></div>'
-        ).join("");
+             document.getElementById("sector-grid").innerHTML = sectors.map(sec => {
+        if (sec.unavailable) {
+          return '<div class="card card-blank">' +
+            '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">N/A</span></div>' +
+            '<div class="metric-big" style="color: var(--muted);">—</div>' +
+            '<div class="sub-metric">No sector ETF data available at this time</div></div>';
+        }
+        const ret = sec.returns[p] || 0;
+        const flow = sec.flows[p] || 0;
+        const style = getHeatStyle(ret);
+        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';">' +
+          '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">' + sec.ticker + '</span></div>' +
+          '<div class="metric-big">' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</div>' +
+          '<div class="sub-metric">Est. Net Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div></div>';
+      }).join("");
 
-        document.getElementById("rotation-grid").innerHTML =
-          '<div class="card card-blank">' +
-          '<div class="card-title">No rotation signals available for ' + state.market + '</div>' +
-          '<div class="sub-metric">Sector price and money flow comparisons cannot be calculated without local sector ETF feeds.</div></div>';
-        return;
+      document.getElementById("rotation-grid").innerHTML = sectors.map(sec => {
+        if (sec.unavailable) {
+          return '<div class="card card-blank">' +
+            '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">N/A</span></div>' +
+            '<div class="sub-metric">No rotation data available at this time</div></div>';
+        }
+        const ret = sec.returns[p] || 0;
+        const flow = sec.flows[p] || 0;
+        const agrees = (ret >= 0 && flow >= 0) || (ret < 0 && flow < 0);
+        const label = agrees
+          ? (ret >= 0 ? "Agreement: Price Up + Inflows" : "Agreement: Price Down + Outflows")
+          : (ret >= 0 ? "Divergence: Price Up on Outflows" : "Divergence: Price Down on Inflows");
+        return '<div class="card">' +
+          '<div class="card-top"><span class="card-title">' + sec.name + ' (' + sec.ticker + ')</span><span class="ticker">' + p + '</span></div>' +
+          '<div class="sub-metric">Price: <strong>' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</strong> · Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div>' +
+          '<span class="signal-pill ' + (agrees ? "sig-agree" : "sig-diverge") + '">' + label + '</span></div>';
+      }).join("");
+
       }
 
       sectorSection.style.display = "block";
