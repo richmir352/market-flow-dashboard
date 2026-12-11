@@ -288,87 +288,89 @@ def main():
     sector_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_pes.items() if vals}
     gm_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_gms.items() if vals}
 
+        def scale_pts(val, low, high, max_pts, invert=False):
+        if val is None:
+            return 0
+        if invert:
+            if val <= high:
+                return max_pts
+            if val >= low:
+                return 0
+            return round(((low - val) / (low - high)) * max_pts)
+        if val >= high:
+            return max_pts
+        if val <= low:
+            return 0
+        return round(((val - low) / (high - low)) * max_pts)
+
+    # Deduplicate cross-listed companies (keep primary/higher-cap listing)
+    deduped = {}
+    for r in results:
+        base_name = r["name"].split(",")[0].split(" PLC")[0].split(" Inc")[0].strip().lower()
+        if base_name not in deduped or (r["market_cap_b"] or 0) > (deduped[base_name]["market_cap_b"] or 0):
+            deduped[base_name] = r
+    results = list(deduped.values())
+
     for r in results:
         sec_pe = sector_medians.get(r["sector"])
         sec_gm = gm_medians.get(r["sector"])
         r["sector_median_pe"] = sec_pe
         r["sector_median_gm"] = sec_gm
 
-        # --- PART 1: QUALITY SCORE (0-70 pts) ---
-        q_score = 0
-
-        # 1. Multi-Year ROCE (20 pts)
+        # --- PART 1: QUALITY SCORE (0-70 pts, granular) ---
+        # 1. Multi-Year ROCE (20 pts: scales smoothly from 6% to 22%, or 5% to 14% for Utilities)
         roce_val = r["avg_roce"] if r["avg_roce"] is not None else r["latest_roce"]
-        roce_full = 11 if r["sector"] == "Utilities" else 15
-        roce_half = 8 if r["sector"] == "Utilities" else 10
-        if roce_val is not None:
-            if roce_val >= roce_full:
-                q_score += 20
-            elif roce_val >= roce_half:
-                q_score += 10
+        roce_low, roce_high = (5, 14) if r["sector"] == "Utilities" else (6, 22)
+        q_roce = scale_pts(roce_val, roce_low, roce_high, 20)
 
-        # 2. Free Cash Flow Generation & Consistency (20 pts)
-        if r["fcf_margin"] is not None:
-            consistent_ok = r["fcf_tot_yrs"] < 3 or r["fcf_pos_yrs"] >= 3
-            if r["fcf_margin"] >= 8 and consistent_ok:
-                q_score += 20
-            elif r["fcf_margin"] >= 4 and r["fcf_pos_yrs"] >= 2:
-                q_score += 10
+        # 2. Free Cash Flow Generation & Consistency (20 pts: 15 pts margin + 5 pts consistency)
+        q_fcf = scale_pts(r["fcf_margin"], 2, 16, 15)
+        if r["fcf_tot_yrs"] > 0:
+            q_fcf += round((r["fcf_pos_yrs"] / r["fcf_tot_yrs"]) * 5)
 
         # 3. Sector-Relative Gross Margin & Trend (10 pts)
-        if r["gross_margin"] is not None and sec_gm:
-            if r["gross_margin"] >= sec_gm and r["margin_trend"] != "Falling":
-                q_score += 10
-            elif r["gross_margin"] >= sec_gm * 0.85:
-                q_score += 5
+        q_gm = 0
+        if r["gross_margin"] is not None and sec_gm and sec_gm > 0:
+            gm_ratio = r["gross_margin"] / sec_gm
+            q_gm = scale_pts(gm_ratio, 0.70, 1.25, 8)
+            if r["margin_trend"] == "Improving":
+                q_gm += 2
+            elif r["margin_trend"] == "Stable":
+                q_gm += 1
 
-        # 4. Balanced Growth (10 pts)
-        eg = r["earn_growth"]
-        rg = r["rev_growth"]
-        if eg is not None and rg is not None and eg > 5 and rg > 5:
-            q_score += 10
-        elif ((eg is not None and eg > 5 and (rg is None or rg >= 0)) or
-              (rg is not None and rg > 5 and (eg is None or eg >= 0))):
-            q_score += 5
+        # 4. Balanced Growth (10 pts: 5 pts EPS growth + 5 pts Revenue growth)
+        q_growth = scale_pts(r["earn_growth"], 0, 15, 5) + scale_pts(r["rev_growth"], 0, 12, 5)
 
-        # 5. Balance Sheet Safety (10 pts)
-        nd_eb = r["net_debt_ebitda"]
-        ic = r["int_cov"]
-        if nd_eb is not None and ic is not None:
-            if nd_eb < 2.0 and ic > 5.0:
-                q_score += 10
-            elif nd_eb < 3.0 and ic > 3.0:
-                q_score += 5
-        elif r["debt_to_equity"] is not None and r["debt_to_equity"] < 100:
-            q_score += 5
+        # 5. Balance Sheet Safety (10 pts: 5 pts Net Debt/EBITDA + 5 pts Interest Coverage)
+        q_bs = 0
+        if r["net_debt_ebitda"] is not None:
+            q_bs += scale_pts(r["net_debt_ebitda"], 3.5, 0.5, 5, invert=True)
+        elif r["debt_to_equity"] is not None:
+            q_bs += scale_pts(r["debt_to_equity"], 150, 30, 5, invert=True)
 
-        # --- PART 2: VALUATION SCORE (0-30 pts) ---
-        v_score = 0
+        if r["int_cov"] is not None:
+            q_bs += scale_pts(r["int_cov"], 2.0, 12.0, 5)
+        elif r["debt_to_equity"] is not None and r["debt_to_equity"] < 80:
+            q_bs += 3
 
+        q_score = min(70, q_roce + q_fcf + q_gm + q_growth + q_bs)
+
+        # --- PART 2: VALUATION SCORE (0-30 pts, granular) ---
         # 6. Forward P/E vs Sector Median (10 pts)
-        fpe = r["forward_pe"]
-        tpe = r["trailing_pe"]
-        if fpe and sec_pe:
-            if fpe <= sec_pe:
-                v_score += 10
-            elif fpe <= sec_pe * 1.15:
-                v_score += 5
+        v_pe = 0
+        if r["forward_pe"] and sec_pe and sec_pe > 0:
+            pe_ratio_to_sec = r["forward_pe"] / sec_pe
+            v_pe = scale_pts(pe_ratio_to_sec, 1.30, 0.70, 10, invert=True)
 
-        # 7. Historical / Multiple Compression & EV/EBIT (10 pts)
-        ev_eb = r["ev_ebit"]
-        peg = r["peg"]
-        if fpe and tpe and fpe < tpe and ((peg and peg <= 1.5) or (ev_eb and ev_eb <= 14)):
-            v_score += 10
-        elif (fpe and tpe and fpe <= tpe) or (ev_eb and ev_eb <= 18):
-            v_score += 5
+        # 7. EV/EBIT & Forward vs Trailing P/E (10 pts)
+        v_ev = scale_pts(r["ev_ebit"], 22, 9, 7, invert=True)
+        if r["forward_pe"] and r["trailing_pe"] and r["forward_pe"] < r["trailing_pe"]:
+            v_ev += 3
 
-        # 8. Free Cash Flow Yield (10 pts)
-        fy = r["fcf_yield"]
-        if fy is not None:
-            if fy >= 5.0:
-                v_score += 10
-            elif fy >= 3.0:
-                v_score += 5
+        # 8. Free Cash Flow Yield (10 pts: scales smoothly from 2% to 7.5%)
+        v_fy = scale_pts(r["fcf_yield"], 2.0, 7.5, 10)
+
+        v_score = min(30, v_pe + v_ev + v_fy)
 
         total_score = q_score + v_score
         r["quality_score"] = q_score
