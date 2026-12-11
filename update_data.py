@@ -164,7 +164,7 @@ def main():
                     {"name": idx_item["name"], "ticker": idx_item["ticker"], "returns": res[0]}
                 )
 
-                        for sec_item in groups["sectors"]:
+        for sec_item in groups["sectors"]:
             if not sec_item.get("ticker"):
                 output["markets"][market]["sectors"].append(
                     {
