@@ -1,0 +1,7 @@
+      - name: Commit updated cache files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add history_cache.json market_data.json
+          git commit -m "Update daily incremental market cache" || exit 0
+          git push
