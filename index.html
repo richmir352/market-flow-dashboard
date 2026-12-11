@@ -145,7 +145,6 @@
     }
     .section-header h2 { font-size: 1.2rem; font-weight: 600; }
 
-    /* Clickable Title Asterisk */
     .note-ref {
       color: #60a5fa;
       text-decoration: none;
@@ -153,7 +152,6 @@
       margin-left: 2px;
       padding: 0 3px;
       border-radius: 4px;
-      transition: color 0.15s, background 0.15s;
     }
     .note-ref:hover {
       color: #93c5fd;
@@ -296,25 +294,19 @@
       </div>
     </div>
 
-    <!-- Section 1 with Asterisk -->
     <section>
       <div class="section-header">
         <h2>
-          Market overview — Overall indices<sup
-            ><a href="#disclaimers" class="note-ref" title="Delayed daily close data using ETF proxies — see Data notes & limitations below">*</a></sup
-          >
+          Market overview — Overall indices<sup><a href="#disclaimers" class="note-ref" title="Delayed daily close data using ETF proxies — see Data notes & limitations below">*</a></sup>
         </h2>
       </div>
       <div class="overview-grid" id="overview-grid"></div>
     </section>
 
-    <!-- Section 2 with Asterisk -->
-    <section>
+    <section id="sector-section">
       <div class="section-header">
         <h2>
-          Sector performance &amp; money flows<sup
-            ><a href="#disclaimers" class="note-ref" title="Flows are estimated from ETF shares and NAV — see Data notes & limitations below">*</a></sup
-          >
+          Sector performance &amp; money flows<sup><a href="#disclaimers" class="note-ref" title="Flows are estimated from ETF volume and price pressure — see Data notes & limitations below">*</a></sup>
         </h2>
         <div class="legend">
           <span style="background: var(--strong-fall);">Strong fall</span>
@@ -328,12 +320,15 @@
       <div class="heatmap-grid" id="sector-grid"></div>
     </section>
 
-    <!-- Section 3 with Asterisk -->
-    <section>
+    <section id="rotation-section">
       <div class="section-header">
         <h2>
-          Combined rotation view — Price + flows<sup
-            ><a href="#disclaimers" class="note-ref" title="Descriptive market data only, not investment advice — see Data notes & limitations below">*</a></sup
-          >
+          Combined rotation view — Price + flows<sup><a href="#disclaimers" class="note-ref" title="Descriptive market data only, not investment advice — see Data notes & limitations below">*</a></sup>
         </h2>
       </div>
+      <div class="rotation-list" id="rotation-grid"></div>
+    </section>
+
+    <footer class="disclaimers" id="disclaimers">
+      <h2>* Data notes &amp; limitations</h2>
+      <ul>
