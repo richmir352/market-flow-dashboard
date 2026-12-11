@@ -198,7 +198,7 @@ def analyze_stock(item):
     rev_growth = round(info["revenueGrowth"] * 100, 1) if info.get("revenueGrowth") is not None else None
     earn_growth = round(info["earningsGrowth"] * 100, 1) if info.get("earningsGrowth") is not None else None
     debt_to_equity = round(info["debtToEquity"], 1) if info.get("debtToEquity") is not None else None
-    div_yield = round(info["dividendYield"] * 100, 2) if info.get("dividendYield") is not None else None
+    div_yield = round(info["dividendYield"], 2) if info.get("dividendYield") is not None else None
     ytd_change = compute_ytd_change(t)
 
     rec_key = (info.get("recommendationKey") or "none").replace("_", " ").title()
