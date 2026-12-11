@@ -369,13 +369,14 @@
           Market overview — Overall indices<sup><a href="#disclaimers" class="note-ref" title="Delayed daily close data using ETF proxies">*</a></sup>
         </h2>
         <div class="legend">
-          <span style="background: var(--strong-fall);">Strong fall</span>
-          <span style="background: var(--mod-fall);">Moderate fall</span>
-          <span style="background: var(--small-fall); color: #0f172a;">Small fall</span>
-          <span style="background: var(--small-rise); color: #0f172a;">Small rise</span>
-          <span style="background: var(--mod-rise);">Moderate rise</span>
-          <span style="background: var(--strong-rise);">Strong rise</span>
+          <span style="background: var(--strong-fall); color: #0f172a; font-weight: 500;">Strong fall</span>
+          <span style="background: var(--mod-fall); color: #0f172a; font-weight: 500;">Moderate fall</span>
+          <span style="background: var(--small-fall); color: #0f172a; font-weight: 500;">Small fall</span>
+          <span style="background: var(--small-rise); color: #0f172a; font-weight: 500;">Small rise</span>
+          <span style="background: var(--mod-rise); color: #0f172a; font-weight: 500;">Moderate rise</span>
+          <span style="background: var(--strong-rise); color: #0f172a; font-weight: 500;">Strong rise</span>
         </div>
+
       </div>
       <div class="overview-grid" id="overview-grid"></div>
     </section>
@@ -481,14 +482,15 @@
     }
 
 
-     function getHeatStyle(pct) {
-       if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)", text: "#f8fafc" };
-       if (pct >= 1.5) return { bg: "var(--mod-rise)", border: "var(--mod-rise-border)", text: "#f8fafc" };
-       if (pct >= 0) return { bg: "var(--small-rise)", border: "var(--small-rise-border)", text: "#0f172a" };
-       if (pct > -1.5) return { bg: "var(--small-fall)", border: "var(--small-fall-border)", text: "#0f172a" };
-       if (pct > -4) return { bg: "var(--mod-fall)", border: "var(--mod-fall-border)", text: "#f8fafc" };
-       return { bg: "var(--strong-fall)", border: "var(--strong-fall-border)", text: "#f8fafc" };
-     }
+    function getHeatStyle(pct) {
+      if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)", text: "#0f172a" };
+      if (pct >= 1.5) return { bg: "var(--mod-rise)", border: "var(--mod-rise-border)", text: "#0f172a" };
+      if (pct >= 0) return { bg: "var(--small-rise)", border: "var(--small-rise-border)", text: "#0f172a" };
+      if (pct > -1.5) return { bg: "var(--small-fall)", border: "var(--small-fall-border)", text: "#0f172a" };
+      if (pct > -4) return { bg: "var(--mod-fall)", border: "var(--mod-fall-border)", text: "#0f172a" };
+      return { bg: "var(--strong-fall)", border: "var(--strong-fall-border)", text: "#0f172a" };
+    }
+
 
     function getActiveViewData() {
       const markets = state.data && state.data.markets ? state.data.markets : {};
