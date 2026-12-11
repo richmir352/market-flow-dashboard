@@ -202,20 +202,7 @@ def main():
                     }
                 )
 
-                continue
-            dates, bars = update_symbol_history(sec_item["ticker"], history)
-            res = compute_metrics(dates, bars)
-            if res:
-                output["markets"][market]["sectors"].append(
-                    {
-                        "name": sec_item["name"],
-                        "ticker": sec_item["ticker"],
-                        "returns": res[0],
-                        "flows": res[1],
-                    }
-                )
-
-
+       
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f)
 
