@@ -288,20 +288,20 @@ def main():
     sector_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_pes.items() if vals}
     gm_medians = {sec: round(statistics.median(vals), 1) for sec, vals in sector_gms.items() if vals}
 
-        def scale_pts(val, low, high, max_pts, invert=False):
-        if val is None:
-            return 0
-        if invert:
-            if val <= high:
-                return max_pts
-            if val >= low:
-                return 0
-            return round(((low - val) / (low - high)) * max_pts)
-        if val >= high:
+    def scale_pts(val, low, high, max_pts, invert=False):
+    if val is None:
+        return 0
+    if invert:
+        if val <= high:
             return max_pts
-        if val <= low:
+        if val >= low:
             return 0
-        return round(((val - low) / (high - low)) * max_pts)
+        return round(((low - val) / (low - high)) * max_pts)
+    if val >= high:
+        return max_pts
+    if val <= low:
+        return 0
+    return round(((val - low) / (high - low)) * max_pts)
 
     # Deduplicate cross-listed companies (keep primary/higher-cap listing)
     deduped = {}
