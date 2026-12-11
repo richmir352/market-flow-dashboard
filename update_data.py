@@ -7,7 +7,7 @@ import urllib.request
 API_KEY = os.environ.get("ALPHA_VANTAGE_KEY")
 HISTORY_FILE = "history_cache.json"
 OUTPUT_FILE = "market_data.json"
-MAX_HISTORY_DAYS = 400  # Keep ~1.5 years of trading days for YTD and 6M calculations
+MAX_HISTORY_DAYS = 400
 
 TICKERS = {
     "USA": {
@@ -51,16 +51,18 @@ def load_history():
 
 
 def update_symbol_history(symbol, history):
-    # Use 'full' only on first run when symbol has < 260 stored days; otherwise 'compact'
     existing = history.get(symbol, {})
     mode = "compact" if len(existing) >= 260 else "full"
 
-    url = (
-        f"https://alphavantage.co"
-        f"&symbol={symbol}&outputsize={mode}&apikey={API_KEY}"
-    )
+    base = "https://alphavantage.co"
+    url = f"{base}?function=TIME_SERIES_DAILY&symbol={symbol}&outputsize={mode}&apikey={API_KEY}"
+
     req = urllib.request.urlopen(url, timeout=30)
     data = json.loads(req.read().decode("utf-8"))
+
+    if "Note" in data or "Information" in data:
+        print(f"API notice for {symbol}: {data.get('Note') or data.get('Information')}")
+
     ts = data.get("Time Series (Daily)", {})
 
     for date_str, bar in ts.items():
@@ -71,7 +73,6 @@ def update_symbol_history(symbol, history):
             "v": float(bar["5. volume"]),
         }
 
-    # Keep only the most recent MAX_HISTORY_DAYS dates to keep cache small
     sorted_dates = sorted(existing.keys(), reverse=True)[:MAX_HISTORY_DAYS]
     history[symbol] = {d: existing[d] for d in sorted_dates}
     return sorted_dates, history[symbol]
@@ -84,7 +85,6 @@ def compute_metrics(dates, bars):
     latest_close = bars[latest_date]["c"]
     current_year = latest_date[:4]
 
-    # Last trading close of prior year for YTD
     ytd_idx = len(dates) - 1
     for i, d in enumerate(dates):
         if not d.startswith(current_year):
@@ -119,6 +119,9 @@ def compute_metrics(dates, bars):
 
 
 def main():
+    if not API_KEY:
+        raise RuntimeError("ALPHA_VANTAGE_KEY secret is missing or empty.")
+
     history = load_history()
     output = {
         "timestamp": int(datetime.now(timezone.utc).timestamp() * 1000),
