@@ -1,6 +1,6 @@
 {
-  "timestamp": 1796995130197,
-  "last_updated_utc": "2026-12-11 13:18 UTC",
+  "timestamp": 1796996019408,
+  "last_updated_utc": "2026-12-11 13:33 UTC",
   "markets": {
     "USA": {
       "indices": [
@@ -181,6 +181,86 @@
             "6M": -7646.6,
             "YTD": 8263.6
           }
+        },
+        {
+          "name": "Materials",
+          "ticker": "XLB",
+          "returns": {
+            "1D": -3.92,
+            "1W": -4.69,
+            "1M": -5.87,
+            "3M": -1.91,
+            "6M": -2.06,
+            "YTD": 11.11
+          },
+          "flows": {
+            "1D": -968.8,
+            "1W": -1454.2,
+            "1M": -2338.1,
+            "3M": 1667.2,
+            "6M": -2990.9,
+            "YTD": 6345.0
+          }
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "XLRE",
+          "returns": {
+            "1D": -1.88,
+            "1W": -1.18,
+            "1M": -2.71,
+            "3M": 0.73,
+            "6M": -1.78,
+            "YTD": 10.07
+          },
+          "flows": {
+            "1D": -329.9,
+            "1W": -180.4,
+            "1M": -649.3,
+            "3M": -566.1,
+            "6M": -2476.7,
+            "YTD": -816.6
+          }
+        },
+        {
+          "name": "Consumer Discretionary",
+          "ticker": "XLY",
+          "returns": {
+            "1D": -2.01,
+            "1W": -5.31,
+            "1M": -5.53,
+            "3M": 1.46,
+            "6M": -1.26,
+            "YTD": -3.63
+          },
+          "flows": {
+            "1D": -794.6,
+            "1W": -1643.6,
+            "1M": -1233.5,
+            "3M": -945.2,
+            "6M": -7305.4,
+            "YTD": -1993.4
+          }
+        },
+        {
+          "name": "Communication Services",
+          "ticker": "XLC",
+          "returns": {
+            "1D": -1.63,
+            "1W": 0.83,
+            "1M": 1.64,
+            "3M": -2.41,
+            "6M": -1.73,
+            "YTD": -6.11
+          },
+          "flows": {
+            "1D": -524.9,
+            "1W": -666.0,
+            "1M": -1429.0,
+            "3M": -4357.1,
+            "6M": -7911.2,
+            "YTD": -7591.8
+          }
         }
       ]
     },
@@ -201,7 +281,7 @@
       ],
       "sectors": [
         {
-          "name": "Global Consumer Staples",
+          "name": "Consumer Staples",
           "ticker": "KXI",
           "returns": {
             "1D": -1.96,
@@ -221,7 +301,7 @@
           }
         },
         {
-          "name": "Global Healthcare",
+          "name": "Healthcare",
           "ticker": "IXJ",
           "returns": {
             "1D": -2.4,
@@ -241,7 +321,7 @@
           }
         },
         {
-          "name": "Global Utilities",
+          "name": "Utilities",
           "ticker": "JXI",
           "returns": {
             "1D": -1.83,
@@ -261,7 +341,7 @@
           }
         },
         {
-          "name": "Global Technology",
+          "name": "Technology",
           "ticker": "IXN",
           "returns": {
             "1D": -4.2,
@@ -281,7 +361,7 @@
           }
         },
         {
-          "name": "Global Financials",
+          "name": "Financials",
           "ticker": "IXG",
           "returns": {
             "1D": -3.32,
@@ -301,7 +381,7 @@
           }
         },
         {
-          "name": "Global Energy",
+          "name": "Energy",
           "ticker": "IXC",
           "returns": {
             "1D": -1.68,
@@ -321,7 +401,7 @@
           }
         },
         {
-          "name": "Global Industrials",
+          "name": "Industrials",
           "ticker": "EXI",
           "returns": {
             "1D": -3.6,
@@ -341,7 +421,7 @@
           }
         },
         {
-          "name": "Global Materials",
+          "name": "Materials",
           "ticker": "MXI",
           "returns": {
             "1D": -4.5,
@@ -359,6 +439,66 @@
             "6M": -51.0,
             "YTD": 29.0
           }
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "REET",
+          "returns": {
+            "1D": -1.68,
+            "1W": -1.93,
+            "1M": -3.34,
+            "3M": -1.46,
+            "6M": -3.34,
+            "YTD": 7.84
+          },
+          "flows": {
+            "1D": -74.3,
+            "1W": -35.2,
+            "1M": 37.7,
+            "3M": -88.1,
+            "6M": -543.4,
+            "YTD": -96.1
+          }
+        },
+        {
+          "name": "Consumer Discretionary",
+          "ticker": "RXI",
+          "returns": {
+            "1D": -2.42,
+            "1W": -3.77,
+            "1M": -5.84,
+            "3M": -1.27,
+            "6M": -3.27,
+            "YTD": -7.16
+          },
+          "flows": {
+            "1D": -102.5,
+            "1W": -99.4,
+            "1M": -108.5,
+            "3M": -230.2,
+            "6M": -254.0,
+            "YTD": -230.8
+          }
+        },
+        {
+          "name": "Communication Services",
+          "ticker": "IXP",
+          "returns": {
+            "1D": -1.42,
+            "1W": 0.03,
+            "1M": -1.19,
+            "3M": -8.24,
+            "6M": -6.75,
+            "YTD": -8.63
+          },
+          "flows": {
+            "1D": -138.8,
+            "1W": -143.0,
+            "1M": -110.4,
+            "3M": -355.7,
+            "6M": -365.3,
+            "YTD": -432.6
+          }
         }
       ]
     },
@@ -368,16 +508,94 @@
           "name": "FTSE 100 Proxy",
           "ticker": "ISF.L",
           "returns": {
-            "1D": -1.07,
-            "1W": -1.97,
-            "1M": -0.79,
-            "3M": 0.69,
-            "6M": 1.69,
-            "YTD": 8.78
+            "1D": -0.98,
+            "1W": -1.89,
+            "1M": -0.7,
+            "3M": 0.77,
+            "6M": 1.78,
+            "YTD": 8.87
           }
         }
       ],
-      "sectors": []
+      "sectors": [
+        {
+          "name": "Consumer Staples",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Healthcare",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Utilities",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Technology",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Financials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Energy",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Industrials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Materials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Consumer Discretionary",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Communication Services",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        }
+      ]
     },
     "Canada": {
       "indices": [
@@ -396,127 +614,7 @@
       ],
       "sectors": [
         {
-          "name": "Canadian Banks",
-          "ticker": "ZEB.TO",
-          "returns": {
-            "1D": -1.85,
-            "1W": -1.96,
-            "1M": -9.69,
-            "3M": -6.27,
-            "6M": -1.54,
-            "YTD": 22.04
-          },
-          "flows": {
-            "1D": -173.2,
-            "1W": -337.6,
-            "1M": -521.5,
-            "3M": -195.4,
-            "6M": 582.4,
-            "YTD": 2254.6
-          }
-        },
-        {
-          "name": "Canadian Energy",
-          "ticker": "XEG.TO",
-          "returns": {
-            "1D": -1.24,
-            "1W": -0.36,
-            "1M": -1.06,
-            "3M": -2.8,
-            "6M": 6.32,
-            "YTD": 47.89
-          },
-          "flows": {
-            "1D": -21.7,
-            "1W": 11.2,
-            "1M": -75.0,
-            "3M": -338.0,
-            "6M": -104.6,
-            "YTD": 1000.2
-          }
-        },
-        {
-          "name": "Canadian Utilities",
-          "ticker": "XUT.TO",
-          "returns": {
-            "1D": 0.58,
-            "1W": 1.14,
-            "1M": 8.72,
-            "3M": 19.1,
-            "6M": 11.2,
-            "YTD": 29.29
-          },
-          "flows": {
-            "1D": 6.2,
-            "1W": 27.7,
-            "1M": 130.1,
-            "3M": 313.9,
-            "6M": 242.7,
-            "YTD": 243.8
-          }
-        },
-        {
-          "name": "Canadian Materials",
-          "ticker": "XMA.TO",
-          "returns": {
-            "1D": -5.11,
-            "1W": -3.14,
-            "1M": -7.21,
-            "3M": -16.31,
-            "6M": -1.0,
-            "YTD": -2.01
-          },
-          "flows": {
-            "1D": -3.5,
-            "1W": -2.0,
-            "1M": -27.3,
-            "3M": -23.9,
-            "6M": -12.4,
-            "YTD": -7.5
-          }
-        },
-        {
-          "name": "Canadian Tech",
-          "ticker": "XIT.TO",
-          "returns": {
-            "1D": -2.86,
-            "1W": -2.84,
-            "1M": -6.89,
-            "3M": 1.99,
-            "6M": 2.16,
-            "YTD": -4.01
-          },
-          "flows": {
-            "1D": -2.9,
-            "1W": -6.1,
-            "1M": -5.9,
-            "3M": 2.3,
-            "6M": 0.4,
-            "YTD": 4.4
-          }
-        },
-        {
-          "name": "Canadian REITs",
-          "ticker": "XRE.TO",
-          "returns": {
-            "1D": -1.43,
-            "1W": -1.0,
-            "1M": 2.17,
-            "3M": 2.33,
-            "6M": -4.76,
-            "YTD": 6.98
-          },
-          "flows": {
-            "1D": -10.3,
-            "1W": -11.3,
-            "1M": -17.9,
-            "3M": -15.1,
-            "6M": -24.7,
-            "YTD": -31.4
-          }
-        },
-        {
-          "name": "Canadian Staples",
+          "name": "Consumer Staples",
           "ticker": "XST.TO",
           "returns": {
             "1D": -0.57,
@@ -536,7 +634,94 @@
           }
         },
         {
-          "name": "Canadian Industrials",
+          "name": "Healthcare",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Utilities",
+          "ticker": "XUT.TO",
+          "returns": {
+            "1D": 0.58,
+            "1W": 1.14,
+            "1M": 8.72,
+            "3M": 19.1,
+            "6M": 11.2,
+            "YTD": 29.29
+          },
+          "flows": {
+            "1D": 6.2,
+            "1W": 27.7,
+            "1M": 130.1,
+            "3M": 313.9,
+            "6M": 242.7,
+            "YTD": 243.8
+          }
+        },
+        {
+          "name": "Technology",
+          "ticker": "XIT.TO",
+          "returns": {
+            "1D": -2.86,
+            "1W": -2.84,
+            "1M": -6.89,
+            "3M": 1.99,
+            "6M": 2.16,
+            "YTD": -4.01
+          },
+          "flows": {
+            "1D": -2.9,
+            "1W": -6.1,
+            "1M": -5.9,
+            "3M": 2.3,
+            "6M": 0.4,
+            "YTD": 4.4
+          }
+        },
+        {
+          "name": "Financials",
+          "ticker": "ZEB.TO",
+          "returns": {
+            "1D": -1.85,
+            "1W": -1.96,
+            "1M": -9.69,
+            "3M": -6.27,
+            "6M": -1.54,
+            "YTD": 22.04
+          },
+          "flows": {
+            "1D": -173.2,
+            "1W": -337.6,
+            "1M": -521.5,
+            "3M": -195.4,
+            "6M": 582.4,
+            "YTD": 2254.6
+          }
+        },
+        {
+          "name": "Energy",
+          "ticker": "XEG.TO",
+          "returns": {
+            "1D": -1.24,
+            "1W": -0.36,
+            "1M": -1.06,
+            "3M": -2.8,
+            "6M": 6.32,
+            "YTD": 47.89
+          },
+          "flows": {
+            "1D": -21.7,
+            "1W": 11.2,
+            "1M": -75.0,
+            "3M": -338.0,
+            "6M": -104.6,
+            "YTD": 1000.2
+          }
+        },
+        {
+          "name": "Industrials",
           "ticker": "ZIN.TO",
           "returns": {
             "1D": -2.81,
@@ -556,21 +741,54 @@
           }
         },
         {
-          "name": "Canadian Healthcare",
+          "name": "Materials",
+          "ticker": "XMA.TO",
+          "returns": {
+            "1D": -5.11,
+            "1W": -3.14,
+            "1M": -7.21,
+            "3M": -16.31,
+            "6M": -1.0,
+            "YTD": -2.01
+          },
+          "flows": {
+            "1D": -3.5,
+            "1W": -2.0,
+            "1M": -27.3,
+            "3M": -23.9,
+            "6M": -12.4,
+            "YTD": -7.5
+          }
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "XRE.TO",
+          "returns": {
+            "1D": -1.43,
+            "1W": -1.0,
+            "1M": 2.17,
+            "3M": 2.33,
+            "6M": -4.76,
+            "YTD": 6.98
+          },
+          "flows": {
+            "1D": -10.3,
+            "1W": -11.3,
+            "1M": -17.9,
+            "3M": -15.1,
+            "6M": -24.7,
+            "YTD": -31.4
+          }
+        },
+        {
+          "name": "Consumer Discretionary",
           "ticker": "N/A",
           "unavailable": true,
           "returns": {},
           "flows": {}
         },
         {
-          "name": "Canadian Consumer Discretionary",
-          "ticker": "N/A",
-          "unavailable": true,
-          "returns": {},
-          "flows": {}
-        },
-        {
-          "name": "Canadian Communication Services",
+          "name": "Communication Services",
           "ticker": "N/A",
           "unavailable": true,
           "returns": {},
@@ -584,16 +802,94 @@
           "name": "DAX Proxy",
           "ticker": "EXS1.DE",
           "returns": {
-            "1D": -1.66,
-            "1W": -2.95,
-            "1M": -6.05,
-            "3M": -0.98,
-            "6M": 0.51,
-            "YTD": 2.12
+            "1D": -1.64,
+            "1W": -2.93,
+            "1M": -6.03,
+            "3M": -0.96,
+            "6M": 0.53,
+            "YTD": 2.14
           }
         }
       ],
-      "sectors": []
+      "sectors": [
+        {
+          "name": "Consumer Staples",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Healthcare",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Utilities",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Technology",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Financials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Energy",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Industrials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Materials",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Consumer Discretionary",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        },
+        {
+          "name": "Communication Services",
+          "ticker": "N/A",
+          "unavailable": true,
+          "returns": {},
+          "flows": {}
+        }
+      ]
     },
     "Europe": {
       "indices": [
@@ -601,178 +897,18 @@
           "name": "STOXX Europe 600",
           "ticker": "EXSA.DE",
           "returns": {
-            "1D": -1.27,
-            "1W": -2.67,
-            "1M": -3.46,
-            "3M": 1.28,
-            "6M": 1.23,
-            "YTD": 10.94
+            "1D": -1.18,
+            "1W": -2.57,
+            "1M": -3.37,
+            "3M": 1.37,
+            "6M": 1.33,
+            "YTD": 11.05
           }
         }
       ],
       "sectors": [
         {
-          "name": "Europe Banks",
-          "ticker": "EXV1.DE",
-          "returns": {
-            "1D": -2.37,
-            "1W": -2.92,
-            "1M": -8.53,
-            "3M": -12.16,
-            "6M": -5.97,
-            "YTD": 8.62
-          },
-          "flows": {
-            "1D": 2.3,
-            "1W": -9.9,
-            "1M": -22.7,
-            "3M": -177.0,
-            "6M": -99.5,
-            "YTD": -291.1
-          }
-        },
-        {
-          "name": "Europe Healthcare",
-          "ticker": "EXV4.DE",
-          "returns": {
-            "1D": -0.17,
-            "1W": -2.81,
-            "1M": 0.82,
-            "3M": 17.25,
-            "6M": 17.92,
-            "YTD": 14.15
-          },
-          "flows": {
-            "1D": 0.2,
-            "1W": -1.3,
-            "1M": -3.7,
-            "3M": 11.1,
-            "6M": 10.6,
-            "YTD": 16.9
-          }
-        },
-        {
-          "name": "Europe Technology",
-          "ticker": "EXV3.DE",
-          "returns": {
-            "1D": -0.9,
-            "1W": -3.46,
-            "1M": -10.04,
-            "3M": -5.14,
-            "6M": -13.09,
-            "YTD": 10.52
-          },
-          "flows": {
-            "1D": 1.7,
-            "1W": -3.1,
-            "1M": -4.8,
-            "3M": -4.3,
-            "6M": -12.0,
-            "YTD": -5.3
-          }
-        },
-        {
-          "name": "Europe Oil & Gas",
-          "ticker": "EXH1.DE",
-          "returns": {
-            "1D": -3.74,
-            "1W": -4.79,
-            "1M": -5.11,
-            "3M": -4.38,
-            "6M": 8.28,
-            "YTD": 34.93
-          },
-          "flows": {
-            "1D": -0.3,
-            "1W": -5.2,
-            "1M": -30.3,
-            "3M": -22.5,
-            "6M": -12.7,
-            "YTD": 95.4
-          }
-        },
-        {
-          "name": "Europe Utilities",
-          "ticker": "EXH9.DE",
-          "returns": {
-            "1D": -0.55,
-            "1W": -1.57,
-            "1M": 0.35,
-            "3M": 12.05,
-            "6M": 8.16,
-            "YTD": 22.92
-          },
-          "flows": {
-            "1D": 1.0,
-            "1W": -2.6,
-            "1M": -11.6,
-            "3M": -8.8,
-            "6M": -24.7,
-            "YTD": -8.1
-          }
-        },
-        {
-          "name": "Europe Financial Services",
-          "ticker": "EXH2.DE",
-          "returns": {
-            "1D": -1.19,
-            "1W": -2.85,
-            "1M": -5.44,
-            "3M": 0.53,
-            "6M": 2.43,
-            "YTD": 6.54
-          },
-          "flows": {
-            "1D": 0.2,
-            "1W": -0.3,
-            "1M": -0.2,
-            "3M": -0.2,
-            "6M": 1.8,
-            "YTD": -1.0
-          }
-        },
-        {
-          "name": "Europe Industrials",
-          "ticker": "EXH4.DE",
-          "returns": {
-            "1D": -1.34,
-            "1W": -1.73,
-            "1M": -1.68,
-            "3M": -0.58,
-            "6M": -3.22,
-            "YTD": 7.57
-          },
-          "flows": {
-            "1D": 0.3,
-            "1W": -1.4,
-            "1M": -7.3,
-            "3M": -3.9,
-            "6M": -13.8,
-            "YTD": 2.5
-          }
-        },
-        {
-          "name": "Europe Basic Resources",
-          "ticker": "EXV6.DE",
-          "returns": {
-            "1D": -0.87,
-            "1W": -2.79,
-            "1M": -7.32,
-            "3M": -13.81,
-            "6M": -14.5,
-            "YTD": 7.58
-          },
-          "flows": {
-            "1D": 0.7,
-            "1W": -3.7,
-            "1M": -16.0,
-            "3M": -24.1,
-            "6M": -24.3,
-            "YTD": 40.0
-          }
-        },
-        {
-          "name": "Europe Food & Beverage",
+          "name": "Consumer Staples",
           "ticker": "EXH3.DE",
           "returns": {
             "1D": 0.35,
@@ -792,38 +928,204 @@
           }
         },
         {
-          "name": "Europe Telecoms",
-          "ticker": "EXV2.DE",
+          "name": "Healthcare",
+          "ticker": "EXV4.DE",
           "returns": {
-            "1D": 0.3,
-            "1W": 0.09,
-            "1M": -0.91,
-            "3M": -3.97,
-            "6M": -7.18,
-            "YTD": 11.24
+            "1D": -0.17,
+            "1W": -2.81,
+            "1M": 0.82,
+            "3M": 17.25,
+            "6M": 17.92,
+            "YTD": 14.15
           },
           "flows": {
-            "1D": 0.8,
-            "1W": -2.6,
-            "1M": -2.4,
-            "3M": 8.8,
-            "6M": -1.8,
-            "YTD": 32.6
+            "1D": 0.2,
+            "1W": -1.3,
+            "1M": -3.7,
+            "3M": 11.1,
+            "6M": 10.6,
+            "YTD": 16.9
           }
         },
         {
-          "name": "Europe Real Estate",
-          "ticker": "N/A",
-          "unavailable": true,
-          "returns": {},
-          "flows": {}
+          "name": "Utilities",
+          "ticker": "EXH9.DE",
+          "returns": {
+            "1D": -0.55,
+            "1W": -1.57,
+            "1M": 0.35,
+            "3M": 12.05,
+            "6M": 8.16,
+            "YTD": 22.92
+          },
+          "flows": {
+            "1D": 1.0,
+            "1W": -2.5,
+            "1M": -11.5,
+            "3M": -8.7,
+            "6M": -24.6,
+            "YTD": -8.1
+          }
         },
         {
-          "name": "Europe Consumer Discretionary",
-          "ticker": "N/A",
-          "unavailable": true,
-          "returns": {},
-          "flows": {}
+          "name": "Technology",
+          "ticker": "EXV3.DE",
+          "returns": {
+            "1D": -0.9,
+            "1W": -3.46,
+            "1M": -10.04,
+            "3M": -5.14,
+            "6M": -13.09,
+            "YTD": 10.52
+          },
+          "flows": {
+            "1D": 1.7,
+            "1W": -3.1,
+            "1M": -4.8,
+            "3M": -4.3,
+            "6M": -12.0,
+            "YTD": -5.3
+          }
+        },
+        {
+          "name": "Financials",
+          "ticker": "EXV1.DE",
+          "returns": {
+            "1D": -2.31,
+            "1W": -2.86,
+            "1M": -8.47,
+            "3M": -12.1,
+            "6M": -5.91,
+            "YTD": 8.7
+          },
+          "flows": {
+            "1D": 2.8,
+            "1W": -9.4,
+            "1M": -22.2,
+            "3M": -176.6,
+            "6M": -99.0,
+            "YTD": -290.6
+          }
+        },
+        {
+          "name": "Energy",
+          "ticker": "EXH1.DE",
+          "returns": {
+            "1D": -3.74,
+            "1W": -4.79,
+            "1M": -5.11,
+            "3M": -4.38,
+            "6M": 8.28,
+            "YTD": 34.93
+          },
+          "flows": {
+            "1D": -0.3,
+            "1W": -5.3,
+            "1M": -30.3,
+            "3M": -22.6,
+            "6M": -12.8,
+            "YTD": 95.4
+          }
+        },
+        {
+          "name": "Industrials",
+          "ticker": "EXH4.DE",
+          "returns": {
+            "1D": -1.37,
+            "1W": -1.77,
+            "1M": -1.71,
+            "3M": -0.62,
+            "6M": -3.25,
+            "YTD": 7.53
+          },
+          "flows": {
+            "1D": 0.3,
+            "1W": -1.4,
+            "1M": -7.3,
+            "3M": -3.9,
+            "6M": -13.9,
+            "YTD": 2.5
+          }
+        },
+        {
+          "name": "Materials",
+          "ticker": "EXV6.DE",
+          "returns": {
+            "1D": -0.75,
+            "1W": -2.68,
+            "1M": -7.21,
+            "3M": -13.71,
+            "6M": -14.41,
+            "YTD": 7.7
+          },
+          "flows": {
+            "1D": 0.9,
+            "1W": -3.6,
+            "1M": -15.8,
+            "3M": -24.0,
+            "6M": -24.2,
+            "YTD": 40.2
+          }
+        },
+        {
+          "name": "Real Estate",
+          "ticker": "EXI5.DE",
+          "returns": {
+            "1D": 0.54,
+            "1W": -0.27,
+            "1M": 1.1,
+            "3M": 4.77,
+            "6M": 2.85,
+            "YTD": 3.36
+          },
+          "flows": {
+            "1D": 0.3,
+            "1W": -0.2,
+            "1M": -1.3,
+            "3M": -3.0,
+            "6M": -4.1,
+            "YTD": -4.2
+          }
+        },
+        {
+          "name": "Consumer Discretionary",
+          "ticker": "EXV5.DE",
+          "returns": {
+            "1D": 0.66,
+            "1W": -1.41,
+            "1M": -3.9,
+            "3M": -8.33,
+            "6M": -5.52,
+            "YTD": -18.57
+          },
+          "flows": {
+            "1D": 0.3,
+            "1W": -0.5,
+            "1M": -4.4,
+            "3M": -12.9,
+            "6M": -12.0,
+            "YTD": -24.6
+          }
+        },
+        {
+          "name": "Communication Services",
+          "ticker": "EXV2.DE",
+          "returns": {
+            "1D": 0.37,
+            "1W": 0.17,
+            "1M": -0.83,
+            "3M": -3.9,
+            "6M": -7.11,
+            "YTD": 11.33
+          },
+          "flows": {
+            "1D": 1.1,
+            "1W": -2.4,
+            "1M": -2.2,
+            "3M": 9.1,
+            "6M": -1.5,
+            "YTD": 32.9
+          }
         }
       ]
     }
