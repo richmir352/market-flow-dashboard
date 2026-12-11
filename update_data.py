@@ -41,14 +41,20 @@ TICKERS = {
         "indices": [{"name": "FTSE 100 Proxy", "ticker": "ISF.L"}],
         "sectors": [],
     },
-    "Canada": {
+        "Canada": {
         "indices": [{"name": "TSX 60 Proxy", "ticker": "XIU.TO"}],
         "sectors": [
             {"name": "Canadian Banks", "ticker": "ZEB.TO"},
-            {"name": "Canadian Oil & Gas", "ticker": "ZEO.TO"},
-            {"name": "Canadian Utilities", "ticker": "ZUT.TO"},
+            {"name": "Canadian Energy", "ticker": "XEG.TO"},
+            {"name": "Canadian Utilities", "ticker": "XUT.TO"},
+            {"name": "Canadian Materials", "ticker": "XMA.TO"},
+            {"name": "Canadian Tech", "ticker": "XIT.TO"},
+            {"name": "Canadian REITs", "ticker": "XRE.TO"},
+            {"name": "Canadian Staples", "ticker": "XST.TO"},
             {"name": "Canadian Industrials", "ticker": "ZIN.TO"},
-            {"name": "Canadian REITs", "ticker": "ZRE.TO"},
+            {"name": "Canadian Healthcare", "ticker": ""},
+            {"name": "Canadian Consumer Discretionary", "ticker": ""},
+            {"name": "Canadian Communication Services", "ticker": ""},
         ],
     },
     "Germany": {
@@ -60,9 +66,16 @@ TICKERS = {
         "sectors": [
             {"name": "Europe Banks", "ticker": "EXV1.DE"},
             {"name": "Europe Healthcare", "ticker": "EXV4.DE"},
+            {"name": "Europe Technology", "ticker": "EXV3.DE"},
             {"name": "Europe Oil & Gas", "ticker": "EXH1.DE"},
             {"name": "Europe Utilities", "ticker": "EXH9.DE"},
             {"name": "Europe Financial Services", "ticker": "EXH2.DE"},
+            {"name": "Europe Industrials", "ticker": "EXH4.DE"},
+            {"name": "Europe Basic Resources", "ticker": "EXV6.DE"},
+            {"name": "Europe Food & Beverage", "ticker": "EXH3.DE"},
+            {"name": "Europe Telecoms", "ticker": "EXV2.DE"},
+            {"name": "Europe Real Estate", "ticker": ""},
+            {"name": "Europe Consumer Discretionary", "ticker": ""},
         ],
     },
 }
@@ -151,7 +164,18 @@ def main():
                     {"name": idx_item["name"], "ticker": idx_item["ticker"], "returns": res[0]}
                 )
 
-        for sec_item in groups["sectors"]:
+                for sec_item in groups["sectors"]:
+            if not sec_item["ticker"]:
+                output["markets"][market]["sectors"].append(
+                    {
+                        "name": sec_item["name"],
+                        "ticker": "N/A",
+                        "unavailable": True,
+                        "returns": {},
+                        "flows": {},
+                    }
+                )
+                continue
             dates, bars = update_symbol_history(sec_item["ticker"], history)
             res = compute_metrics(dates, bars)
             if res:
@@ -163,6 +187,7 @@ def main():
                         "flows": res[1],
                     }
                 )
+
 
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f)
