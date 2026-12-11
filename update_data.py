@@ -52,7 +52,7 @@ def load_history():
 
 def update_symbol_history(symbol, history):
     existing = history.get(symbol, {})
-    mode = "compact" if len(existing) >= 260 else "full"
+    mode = "compact"
 
     host = "www.alphavantage.co"
     path = "/query?function=TIME_SERIES_DAILY&symbol="
