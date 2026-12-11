@@ -93,7 +93,7 @@ TICKERS = {
         ],
     },
     "Europe": {
-        "indices": [{"name": "STOXX Europe 600", "ticker": "EXSA.DE"}],
+        "indices": [{"name": "STOXX Europe 600 Proxy", "ticker": "EXSA.DE"}],
         "sectors": [
             {"name": "Consumer Staples", "ticker": "EXH3.DE"},
             {"name": "Healthcare", "ticker": "EXV4.DE"},
