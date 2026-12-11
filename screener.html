@@ -243,9 +243,10 @@
         const flagTags = (s.flags || []).map(f => '<span class="tag tag-flag">' + f + '</span>').join("");
 
         const fcfCons = s.fcf_tot_yrs > 0 ? '<span class="sub-text">Pos: ' + s.fcf_pos_yrs + '/' + s.fcf_tot_yrs + ' yrs</span>' : '';
+        const divStr = s.div_yield !== null ? '<span class="sub-text">Div: ' + s.div_yield.toFixed(2) + '%</span>' : '<span class="sub-text">Div: —</span>';
         const fyHtml = s.fcf_yield !== null
-          ? '<span class="' + (s.fcf_yield >= 5 ? "good" : (s.fcf_yield >= 3 ? "warn" : "bad")) + '">' + s.fcf_yield.toFixed(2) + '%</span>'
-          : '<span class="sub-text">—</span>';
+          ? '<span class="' + (s.fcf_yield >= 5 ? "good" : (s.fcf_yield >= 3 ? "warn" : "bad")) + '">' + s.fcf_yield.toFixed(2) + '%</span>' + divStr
+          : '<span class="sub-text">—</span>' + divStr;
 
         const peStr = (s.forward_pe && s.sector_median_pe)
           ? '<span class="' + (s.forward_pe <= s.sector_median_pe ? "good" : "warn") + '">' + s.forward_pe + 'x vs ' + s.sector_median_pe + 'x</span>'
