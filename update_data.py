@@ -1,10 +1,8 @@
 import os
 import json
-import time
 from datetime import datetime, timezone
-import urllib.request
+import yfinance as yf
 
-API_KEY = os.environ.get("ALPHA_VANTAGE_KEY")
 HISTORY_FILE = "history_cache.json"
 OUTPUT_FILE = "market_data.json"
 MAX_HISTORY_DAYS = 400
@@ -34,14 +32,13 @@ TICKERS = {
             {"name": "Global Financials", "ticker": "IXG"},
         ],
     },
-    "UK": {"indices": [{"name": "MSCI UK Proxy", "ticker": "EWU"}], "sectors": []},
-    "Canada": {"indices": [{"name": "MSCI Canada Proxy", "ticker": "EWC"}], "sectors": []},
-    "Germany": {"indices": [{"name": "MSCI Germany Proxy", "ticker": "EWG"}], "sectors": []},
-    "Europe": {"indices": [{"name": "FTSE Europe Proxy", "ticker": "VGK"}], "sectors": []},
+    "UK": {"indices": [{"name": "FTSE 100 Proxy", "ticker": "ISF.L"}], "sectors": []},
+    "Canada": {"indices": [{"name": "TSX 60 Proxy", "ticker": "XIU.TO"}], "sectors": []},
+    "Germany": {"indices": [{"name": "DAX Proxy", "ticker": "EXS1.DE"}], "sectors": []},
+    "Europe": {"indices": [{"name": "STOXX Europe 600", "ticker": "EXSA.DE"}], "sectors": []},
 }
 
 PERIOD_DAYS = {"1D": 1, "1W": 5, "1M": 21, "3M": 63, "6M": 126}
-
 
 def load_history():
     if os.path.exists(HISTORY_FILE):
@@ -49,36 +46,24 @@ def load_history():
             return json.load(f)
     return {}
 
-
 def update_symbol_history(symbol, history):
     existing = history.get(symbol, {})
-    mode = "compact"
+    period = "1mo" if len(existing) >= 260 else "2y"
 
-    host = "www.alphavantage.co"
-    path = "/query?function=TIME_SERIES_DAILY&symbol="
-    url = "https://" + host + path + symbol + "&outputsize=" + mode + "&apikey=" + API_KEY
-
-
-    req = urllib.request.urlopen(url, timeout=30)
-    data = json.loads(req.read().decode("utf-8"))
-
-    if "Note" in data or "Information" in data:
-        print(f"API notice for {symbol}: {data.get('Note') or data.get('Information')}")
-
-    ts = data.get("Time Series (Daily)", {})
-
-    for date_str, bar in ts.items():
-        existing[date_str] = {
-            "h": float(bar["2. high"]),
-            "l": float(bar["3. low"]),
-            "c": float(bar["4. close"]),
-            "v": float(bar["5. volume"]),
-        }
+    df = yf.Ticker(symbol).history(period=period, auto_adjust=True)
+    for idx, row in df.iterrows():
+        date_str = idx.strftime("%Y-%m-%d")
+        if row["Close"] > 0:
+            existing[date_str] = {
+                "h": float(row["High"]),
+                "l": float(row["Low"]),
+                "c": float(row["Close"]),
+                "v": float(row["Volume"]),
+            }
 
     sorted_dates = sorted(existing.keys(), reverse=True)[:MAX_HISTORY_DAYS]
     history[symbol] = {d: existing[d] for d in sorted_dates}
     return sorted_dates, history[symbol]
-
 
 def compute_metrics(dates, bars):
     if len(dates) < 2:
@@ -119,11 +104,7 @@ def compute_metrics(dates, bars):
 
     return returns, flows
 
-
 def main():
-    if not API_KEY:
-        raise RuntimeError("ALPHA_VANTAGE_KEY secret is missing or empty.")
-
     history = load_history()
     output = {
         "timestamp": int(datetime.now(timezone.utc).timestamp() * 1000),
@@ -140,7 +121,6 @@ def main():
                 output["markets"][market]["indices"].append(
                     {"name": idx_item["name"], "ticker": idx_item["ticker"], "returns": res[0]}
                 )
-            time.sleep(13)
 
         for sec_item in groups["sectors"]:
             dates, bars = update_symbol_history(sec_item["ticker"], history)
@@ -154,14 +134,12 @@ def main():
                         "flows": res[1],
                     }
                 )
-            time.sleep(13)
 
     with open(HISTORY_FILE, "w", encoding="utf-8") as f:
         json.dump(history, f)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(output, f, indent=2)
-
 
 if __name__ == "__main__":
     main()
