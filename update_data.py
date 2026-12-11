@@ -164,8 +164,8 @@ def main():
                     {"name": idx_item["name"], "ticker": idx_item["ticker"], "returns": res[0]}
                 )
 
-                for sec_item in groups["sectors"]:
-            if not sec_item["ticker"]:
+                        for sec_item in groups["sectors"]:
+            if not sec_item.get("ticker"):
                 output["markets"][market]["sectors"].append(
                     {
                         "name": sec_item["name"],
@@ -175,6 +175,33 @@ def main():
                         "flows": {},
                     }
                 )
+                continue
+            try:
+                dates, bars = update_symbol_history(sec_item["ticker"], history)
+                res = compute_metrics(dates, bars)
+                if res:
+                    output["markets"][market]["sectors"].append(
+                        {
+                            "name": sec_item["name"],
+                            "ticker": sec_item["ticker"],
+                            "returns": res[0],
+                            "flows": res[1],
+                        }
+                    )
+                else:
+                    raise ValueError("Insufficient history")
+            except Exception as e:
+                print(f"Skipping {sec_item['ticker']}: {e}")
+                output["markets"][market]["sectors"].append(
+                    {
+                        "name": sec_item["name"],
+                        "ticker": sec_item["ticker"],
+                        "unavailable": True,
+                        "returns": {},
+                        "flows": {},
+                    }
+                )
+
                 continue
             dates, bars = update_symbol_history(sec_item["ticker"], history)
             res = compute_metrics(dates, bars)
