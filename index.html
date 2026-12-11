@@ -374,7 +374,36 @@
         <h2>
           Combined rotation view — Price + flows<sup><a href="#disclaimers" class="note-ref" title="Descriptive market data only, not investment advice">*</a></sup>
         </h2>
+        <button type="button" class="btn-help" id="open-rotation-help">How to read this</button>
       </div>
+      <div class="rotation-list" id="rotation-grid"></div>
+    </section>
+
+    <div class="modal-backdrop" id="rotation-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h3 id="modal-title">Reading Combined Rotation Signals</h3>
+          <button type="button" class="btn-help" id="close-rotation-help">Close</button>
+        </div>
+        <div class="modal-item">
+          <strong>Agreement: Price Up + Inflows (Confirmed Uptrend)</strong>
+          Both price and estimated net flow are positive. Buying pressure backs the move as capital flows into the sector.
+        </div>
+        <div class="modal-item">
+          <strong>Agreement: Price Down + Outflows (Confirmed Downtrend)</strong>
+          Both price and estimated net flow are negative. Sellers are in control as money leaves alongside falling prices.
+        </div>
+        <div class="modal-item">
+          <strong>Divergence: Price Up on Outflows (Weakening Rally)</strong>
+          Price is rising, but net flow has turned negative (closing near daily lows on volume), suggesting profit-taking into strength.
+        </div>
+        <div class="modal-item">
+          <strong>Divergence: Price Down on Inflows (Potential Accumulation)</strong>
+          Price is still red, but net flow has turned positive (buyers stepping in near lows), hinting at early rotation before price recovers.
+        </div>
+      </div>
+    </div>
+
       <div class="rotation-list" id="rotation-grid"></div>
     </section>
 
@@ -531,6 +560,16 @@
 
     document.getElementById("refresh-btn").addEventListener("click", () => loadData(true));
     loadData(false);
+        const rotationModal = document.getElementById("rotation-modal");
+    document.getElementById("open-rotation-help").addEventListener("click", () => {
+      rotationModal.classList.add("open");
+    });
+    document.getElementById("close-rotation-help").addEventListener("click", () => {
+      rotationModal.classList.remove("open");
+    });
+    rotationModal.addEventListener("click", e => {
+      if (e.target === rotationModal) rotationModal.classList.remove("open");
+    });
   </script>
 </body>
 </html>
