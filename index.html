@@ -448,36 +448,39 @@
     let state = { market: "Global", period: "1M", data: null };
 
     async function fetchFreshData() {
-      const response = await fetch("market_data.json?t=" + Date.now());
+      const response = await fetch("market_data.json?t=" + Date.now(), { cache: "no-store" });
       if (!response.ok) throw new Error("Cached market_data.json not ready yet");
       return await response.json();
     }
 
     async function loadData(forceRefresh = false) {
       const badge = document.getElementById("cache-badge");
-      if (!forceRefresh) {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
-            state.data = parsed;
-            badge.textContent = "Dataset: " + (parsed.last_updated_utc || "");
-            render();
-            return;
-          }
-        }
+      const cachedRaw = localStorage.getItem(CACHE_KEY);
+      const cached = cachedRaw ? JSON.parse(cachedRaw) : null;
+
+      if (cached && !forceRefresh) {
+        state.data = cached;
+        badge.textContent = "Dataset: " + (cached.last_updated_utc || "");
+        render();
+      } else {
+        badge.textContent = "Loading dataset...";
       }
-      badge.textContent = "Loading live cache...";
+
       try {
         const fresh = await fetchFreshData();
-        localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
-        state.data = fresh;
+        if (!cached || fresh.timestamp !== cached.timestamp || forceRefresh) {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
+          state.data = fresh;
+          render();
+        }
         badge.textContent = "Dataset: " + (fresh.last_updated_utc || "");
-        render();
       } catch (err) {
-        badge.textContent = "Waiting for market_data.json...";
+        if (!cached) {
+          badge.textContent = "Waiting for market_data.json...";
+        }
       }
     }
+
 
      function getHeatStyle(pct) {
        if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)", text: "#f8fafc" };
