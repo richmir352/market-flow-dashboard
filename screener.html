@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Large-Cap Quality & Value Screener</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-hover: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #283548;
+      --accent: #3b82f6;
+      --good: #4ade80;
+      --warn: #fcd34d;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: clamp(1rem, 3vw, 2rem);
+    }
+    .container { max-width: 1480px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: clamp(1.4rem, 2.5vw, 1.85rem); }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin-top: 0.2rem; }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .nav-link, .btn-help {
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #93c5fd;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-help { color: var(--text); }
+    .nav-link:hover, .btn-help:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .badge {
+      font-size: 0.8rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+    }
+    .pill, select {
+      min-height: 38px;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .toggle-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+    .toggle-btn { border-color: #22c55e; color: #86efac; }
+    .toggle-btn.active { background: #15803d; color: #f8fafc; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 1260px; font-size: 0.85rem; }
+    th, td { padding: 0.75rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--muted);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+    }
+    th:hover { color: var(--text); }
+    tr:hover td { background: var(--surface-hover); }
+    .ticker-badge { font-family: monospace; font-size: 0.8rem; color: #93c5fd; }
+    .tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      margin-top: 0.25rem;
+      margin-right: 0.25rem;
+    }
+    .tag-def { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .tag-flag { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .sub-text { display: block; font-size: 0.75rem; color: var(--muted); }
+    .good { color: var(--good); font-weight: 600; }
+    .warn { color: var(--warn); font-weight: 600; }
+    .bad { color: var(--bad); }
+    .score-pill {
+      display: inline-block;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+    .score-high { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    .score-mid { background: rgba(245, 158, 11, 0.22); color: #fde68a; }
+    .disclaimer {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .modal-close:hover { color: var(--text); border-color: var(--text); }
+    .modal-box h3 { font-size: 0.98rem; color: #93c5fd; margin: 1rem 0 0.35rem; }
+    .modal-box p, .modal-box li { font-size: 0.88rem; color: #cbd5e1; margin-bottom: 0.4rem; }
+    .modal-box ul { padding-left: 1.2rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Large-Cap Quality & Value Screener</h1>
+        <p class="subtitle">70-pt Business Quality + 30-pt Valuation model with multi-year ROCE, FCF yield & red-flag gates</p>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="btn-help" id="open-help">How to read this</button>
+        <a href="index.html" class="nav-link">&larr; Market Flow Dashboard</a>
+        <span class="badge" id="dataset-badge">Loading dataset...</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div id="region-pills" style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+        <button type="button" class="pill active" data-region="ALL">All Regions</button>
+        <button type="button" class="pill" data-region="UK">UK</button>
+        <button type="button" class="pill" data-region="USA">USA</button>
+        <button type="button" class="pill" data-region="Europe">Europe</button>
+        <button type="button" class="pill" data-region="Canada">Canada</button>
+      </div>
+
+      <select id="sector-select">
+        <option value="ALL">All Sectors</option>
+      </select>
+
+      <div class="toggle-group">
+        <button type="button" class="pill toggle-btn" id="defensive-toggle">Defensive Large-Caps Only</button>
+        <button type="button" class="pill toggle-btn" id="quality-toggle">Strong Candidates (&ge; 75)</button>
+        <button type="button" class="pill toggle-btn" id="noflags-toggle">No Red Flags</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-sort="score">Total Score &#9662;</th>
+            <th data-sort="quality_score">Quality / Value</th>
+            <th data-sort="name">Company & Flags</th>
+            <th data-sort="avg_roce">Avg ROCE (20)</th>
+            <th data-sort="fcf_margin">FCF Margin (20)</th>
+            <th data-sort="fcf_yield">FCF Yield (10)</th>
+            <th data-sort="forward_pe">Valuation (20)</th>
+            <th data-sort="gross_margin">Gross Margin (10)</th>
+            <th data-sort="earn_growth">Growth (10)</th>
+            <th data-sort="net_debt_ebitda">Balance Sheet (10)</th>
+            <th data-sort="target_upside">Analyst View</th>
+          </tr>
+        </thead>
+        <tbody id="screener-body"></tbody>
+      </table>
+    </div>
+
+    <p class="disclaimer">
+      <strong>Screening research tool only — not financial advice.</strong> Bands: 85–100 Excellent Candidate · 75–84 Strong Candidate · 65–74 Worth Investigating · 50–64 Significant Weaknesses · &lt;50 Generally Avoid. Metrics are computed from public Yahoo Finance multi-year filings and consensus estimates; always verify against official annual reports.
+    </p>
+  </div>
+
+  <!-- Modal sits strictly ABOVE <script> so DOM elements exist before listeners bind -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="help-title" style="font-size:1.15rem;">How to Read the Quality & Value Screener</h2>
+        <button type="button" class="modal-close" id="close-help">Close &times;</button>
+      </div>
+
+      <h3>1. Total Score (0–100) = Quality (70) + Valuation (30)</h3>
+      <p>Every company is scored on two separate dimensions so high-margin businesses cannot hide an expensive share price—and cheap stocks cannot hide a weak balance sheet.</p>
+      <ul>
+        <li><strong>85–100 (Excellent Candidate):</strong> Elite multi-year capital efficiency, strong free cash flow, and an attractive valuation.</li>
+        <li><strong>75–84 (Strong Candidate):</strong> Solid fundamentals with reasonable pricing relative to sector peers.</li>
+        <li><strong>65–74 (Worth Investigating):</strong> Good business quality or valuation, with at least one mixed metric.</li>
+        <li><strong>Below 65:</strong> Significant fundamental weaknesses or stretched valuation multiples.</li>
+      </ul>
+
+      <h3>2. Quality Score Pillars (70 Points)</h3>
+      <ul>
+        <li><strong>Avg ROCE (20 pts):</strong> Multi-year average Return on Capital Employed (<code>EBIT &divide; Capital Employed</code>), measuring how efficiently management turns invested capital into operating profit.</li>
+        <li><strong>FCF Margin (20 pts):</strong> Free Cash Flow as a percentage of revenue, paired with how many of the last 4 fiscal years generated positive cash flow.</li>
+        <li><strong>Gross Margin (10 pts):</strong> Benchmarked against each company's sector median, plus whether margins are improving, stable, or falling.</li>
+        <li><strong>Growth (10 pts):</strong> Rewards balanced progress across both Earnings Growth and Revenue Growth.</li>
+        <li><strong>Balance Sheet (10 pts):</strong> Evaluates Net Debt / EBITDA and Interest Coverage (<code>EBIT &divide; Interest Expense</code>) to ensure debt is easily serviceable.</li>
+      </ul>
+
+      <h3>3. Valuation Score Pillars (30 Points)</h3>
+      <ul>
+        <li><strong>Fwd P/E vs Sector (10 pts):</strong> Compares Forward P/E against the sector median.</li>
+        <li><strong>EV/EBIT & Multiple Trend (10 pts):</strong> Checks Enterprise Value to EBIT and whether Forward P/E is compressing below Trailing P/E.</li>
+        <li><strong>FCF Yield (10 pts):</strong> Free Cash Flow divided by Market Cap—showing the annual cash return generated relative to today's share price, alongside current Dividend Yield.</li>
+        <li><strong>Analyst View & Target Upside:</strong> Shows consensus analyst rating, implied percentage move to the 12-month consensus price target (<code>PT</code>), and the number of covering analysts.</li>
+      </ul>
+
+      <h3>4. Red-Flag Warning Badges</h3>
+      <p>Red tags appear automatically whenever a stock triggers a caution rule—such as <strong>Inconsistent FCF</strong>, <strong>High Leverage / Low Coverage</strong>, <strong>Earnings Deterioration</strong>, <strong>Rich Valuation</strong>, or a <strong>Sector-Specific Balance Sheet</strong> (banks, insurers, and REITs).</p>
+    </div>
+  </div>
+
+  <script>
+    let allStocks = [];
+    let filterRegion = "ALL";
+    let filterSector = "ALL";
+    let onlyDefensiveLarge = false;
+    let onlyStrong = false;
+    let hideFlags = false;
+    let sortKey = "score";
+    let sortAsc = false;
+
+    function fmtPct(val, goodMin, warnMin) {
+      if (val === null || val === undefined) return '<span class="sub-text">—</span>';
+      let cls = "";
+      if (goodMin !== undefined) {
+        cls = val >= goodMin ? "good" : (val >= warnMin ? "warn" : "bad");
+      }
+      return '<span class="' + cls + '">' + val.toFixed(1) + '%</span>';
+    }
+
+    function populateSectors() {
+      const select = document.getElementById("sector-select");
+      const sectors = Array.from(new Set(allStocks.map(s => s.sector).filter(Boolean))).sort();
+      select.innerHTML = '<option value="ALL">All Sectors</option>' +
+        sectors.map(sec => '<option value="' + sec + '">' + sec + '</option>').join("");
+    }
+
+    function renderTable() {
+      let rows = allStocks.filter(s => {
+        if (filterRegion !== "ALL" && s.region !== filterRegion) return false;
+        if (filterSector !== "ALL" && s.sector !== filterSector) return false;
+        if (onlyDefensiveLarge && !s.is_defensive_large) return false;
+        if (onlyStrong && s.score < 75) return false;
+        if (hideFlags && s.flags && s.flags.length > 0) return false;
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        const av = a[sortKey] ?? -9999;
+        const bv = b[sortKey] ?? -9999;
+        if (typeof av === "string") return sortAsc ? av.localeCompare(bv) : bv.localeCompare(av);
+        return sortAsc ? av - bv : bv - av;
+      });
+
+      const tbody = document.getElementById("screener-body");
+      tbody.innerHTML = rows.map(s => {
+        const pillCls = s.score >= 75 ? "score-high" : (s.score >= 65 ? "score-mid" : "");
+        const capStr = s.market_cap_b ? '$' + s.market_cap_b.toFixed(0) + 'B' : '';
+        const defTag = s.is_defensive_large ? '<span class="tag tag-def">Defensive Large-Cap</span>' : '';
+        const flagTags = (s.flags || []).map(f => '<span class="tag tag-flag">' + f + '</span>').join("");
+
+        const fcfCons = s.fcf_tot_yrs > 0 ? '<span class="sub-text">Pos: ' + s.fcf_pos_yrs + '/' + s.fcf_tot_yrs + ' yrs</span>' : '';
+        const divStr = s.div_yield !== null ? '<span class="sub-text">Div: ' + s.div_yield.toFixed(2) + '%</span>' : '<span class="sub-text">Div: —</span>';
+        const fyHtml = s.fcf_yield !== null
+          ? '<span class="' + (s.fcf_yield >= 5 ? "good" : (s.fcf_yield >= 3 ? "warn" : "bad")) + '">' + s.fcf_yield.toFixed(2) + '%</span>' + divStr
+          : '<span class="sub-text">—</span>' + divStr;
+
+        const peStr = (s.forward_pe && s.sector_median_pe)
+          ? '<span class="' + (s.forward_pe <= s.sector_median_pe ? "good" : "warn") + '">' + s.forward_pe + 'x vs ' + s.sector_median_pe + 'x</span>'
+          : '<span class="sub-text">—</span>';
+        const evStr = s.ev_ebit !== null ? '<span class="sub-text">EV/EBIT: ' + s.ev_ebit + 'x</span>' : (s.trailing_pe ? '<span class="sub-text">Trail P/E: ' + s.trailing_pe + 'x</span>' : '');
+
+        const ndStr = s.net_debt_ebitda !== null
+          ? '<span class="' + (s.net_debt_ebitda < 2 ? "good" : (s.net_debt_ebitda < 3 ? "warn" : "bad")) + '">' + s.net_debt_ebitda + 'x ND/EBITDA</span>'
+          : '<span class="sub-text">ND/EBITDA: —</span>';
+        const icStr = s.int_cov !== null ? '<span class="sub-text">Int Cov: ' + s.int_cov + 'x</span>' : (s.debt_to_equity !== null ? '<span class="sub-text">D/E: ' + s.debt_to_equity + '%</span>' : '');
+
+        const upsideStr = s.target_upside !== null
+          ? '<span class="sub-text">PT: ' + (s.target_upside > 0 ? "+" : "") + s.target_upside + '% (' + s.analyst_count + ')</span>'
+          : '';
+
+        return '<tr>' +
+          '<td><span class="score-pill ' + pillCls + '">' + s.score + '/100</span><span class="sub-text">' + s.band + '</span></td>' +
+          '<td><strong>Q: ' + s.quality_score + '/70</strong><span class="sub-text">V: ' + s.value_score + '/30</span></td>' +
+          '<td><strong>' + s.name + '</strong> <span class="ticker-badge">' + s.ticker + '</span><span class="sub-text">' + s.region + ' · ' + s.sector + (capStr ? ' · ' + capStr : '') + '</span><div>' + defTag + flagTags + '</div></td>' +
+          '<td>' + fmtPct(s.avg_roce, 15, 10) + '<span class="sub-text">Latest: ' + (s.latest_roce !== null ? s.latest_roce + '%' : '—') + '</span></td>' +
+          '<td>' + fmtPct(s.fcf_margin, 8, 4) + fcfCons + '</td>' +
+          '<td>' + fyHtml + '</td>' +
+          '<td>' + peStr + evStr + '</td>' +
+          '<td>' + fmtPct(s.gross_margin, s.sector_median_gm || 35, 20) + '<span class="sub-text">Trend: ' + s.margin_trend + '</span></td>' +
+          '<td>EPS: ' + fmtPct(s.earn_growth, 5, 0) + '<span class="sub-text">Rev: ' + fmtPct(s.rev_growth, 5, 0) + '</span></td>' +
+          '<td>' + ndStr + icStr + '</td>' +
+          '<td><strong>' + s.analyst_rating + '</strong>' + upsideStr + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    document.getElementById("region-pills").addEventListener("click", e => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#region-pills .pill").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      filterRegion = e.target.dataset.region;
+      renderTable();
+    });
+
+    document.getElementById("sector-select").addEventListener("change", e => {
+      filterSector = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById("defensive-toggle").addEventListener("click", e => {
+      onlyDefensiveLarge = !onlyDefensiveLarge;
+      e.target.classList.toggle("active", onlyDefensiveLarge);
+      renderTable();
+    });
+
+    document.getElementById("quality-toggle").addEventListener("click", e => {
+      onlyStrong = !onlyStrong;
+      e.target.classList.toggle("active", onlyStrong);
+      renderTable();
+    });
+
+    document.getElementById("noflags-toggle").addEventListener("click", e => {
+      hideFlags = !hideFlags;
+      e.target.classList.toggle("active", hideFlags);
+      renderTable();
+    });
+
+    document.querySelectorAll("th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = false; }
+        renderTable();
+      });
+    });
+
+    const helpModal = document.getElementById("help-modal");
+    document.getElementById("open-help").addEventListener("click", () => helpModal.classList.add("open"));
+    document.getElementById("close-help").addEventListener("click", () => helpModal.classList.remove("open"));
+    helpModal.addEventListener("click", e => {
+      if (e.target === helpModal) helpModal.classList.remove("open");
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") helpModal.classList.remove("open");
+    });
+
+    fetch("screener_data.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.json())
+      .then(data => {
+        allStocks = data.stocks || [];
+        document.getElementById("dataset-badge").textContent = "Dataset: " + (data.last_updated_utc || "");
+        populateSectors();
+        renderTable();
+      })
+      .catch(() => {
+        document.getElementById("dataset-badge").textContent = "Run workflow to generate screener_data.json";
+      });
+  </script>
+</body>
+</html>
