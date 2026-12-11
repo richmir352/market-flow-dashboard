@@ -32,10 +32,34 @@ TICKERS = {
             {"name": "Global Financials", "ticker": "IXG"},
         ],
     },
-    "UK": {"indices": [{"name": "FTSE 100 Proxy", "ticker": "ISF.L"}], "sectors": []},
-    "Canada": {"indices": [{"name": "TSX 60 Proxy", "ticker": "XIU.TO"}], "sectors": []},
-    "Germany": {"indices": [{"name": "DAX Proxy", "ticker": "EXS1.DE"}], "sectors": []},
-    "Europe": {"indices": [{"name": "STOXX Europe 600", "ticker": "EXSA.DE"}], "sectors": []},
+    "UK": {
+        "indices": [{"name": "FTSE 100 Proxy", "ticker": "ISF.L"}],
+        "sectors": [],
+    },
+    "Canada": {
+        "indices": [{"name": "TSX 60 Proxy", "ticker": "XIU.TO"}],
+        "sectors": [
+            {"name": "Canadian Banks", "ticker": "ZEB.TO"},
+            {"name": "Canadian Oil & Gas", "ticker": "ZEO.TO"},
+            {"name": "Canadian Utilities", "ticker": "ZUT.TO"},
+            {"name": "Canadian Industrials", "ticker": "ZIN.TO"},
+            {"name": "Canadian REITs", "ticker": "ZRE.TO"},
+        ],
+    },
+    "Germany": {
+        "indices": [{"name": "DAX Proxy", "ticker": "EXS1.DE"}],
+        "sectors": [],
+    },
+    "Europe": {
+        "indices": [{"name": "STOXX Europe 600", "ticker": "EXSA.DE"}],
+        "sectors": [
+            {"name": "Europe Banks", "ticker": "EXV1.DE"},
+            {"name": "Europe Healthcare", "ticker": "EXV4.DE"},
+            {"name": "Europe Oil & Gas", "ticker": "EXH1.DE"},
+            {"name": "Europe Utilities", "ticker": "EXH9.DE"},
+            {"name": "Europe Financial Services", "ticker": "EXH2.DE"},
+        ],
+    },
 }
 
 PERIOD_DAYS = {"1D": 1, "1W": 5, "1M": 21, "3M": 63, "6M": 126}
