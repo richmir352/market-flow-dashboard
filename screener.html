@@ -277,13 +277,14 @@
         <li><strong>Fwd P/E vs Sector (10 pts):</strong> Compares Forward P/E against the sector median.</li>
         <li><strong>EV/EBIT & Multiple Trend (10 pts):</strong> Checks Enterprise Value to EBIT and whether Forward P/E is compressing below Trailing P/E.</li>
         <li><strong>FCF Yield (10 pts):</strong> Free Cash Flow divided by Market Cap—showing the annual cash return generated relative to today's share price, alongside current Dividend Yield.</li>
+        <li><strong>Analyst View & Target Upside:</strong> Shows consensus analyst rating, implied percentage move to the 12-month consensus price target (<code>PT</code>), and the number of covering analysts.</li>
       </ul>
 
       <h3>4. Red-Flag Warning Badges</h3>
       <p>Red tags appear automatically whenever a stock triggers a caution rule—such as <strong>Inconsistent FCF</strong>, <strong>High Leverage / Low Coverage</strong>, <strong>Earnings Deterioration</strong>, <strong>Rich Valuation</strong>, or a <strong>Sector-Specific Balance Sheet</strong> (banks, insurers, and REITs).</p>
     </div>
   </div>
-
+ 
   <script>
     let allStocks = [];
     let filterRegion = "ALL";
@@ -431,7 +432,8 @@
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") helpModal.classList.remove("open");
     });
-
+  </script>
 </body>
 </html>
+
 
