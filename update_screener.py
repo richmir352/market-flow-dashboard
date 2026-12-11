@@ -1,4 +1,3 @@
-py_code = '''import json
 import math
 import re
 from datetime import datetime, timezone
@@ -554,5 +553,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-'''
-print(py_code)
