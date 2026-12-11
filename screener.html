@@ -247,43 +247,6 @@
       <strong>Screening research tool only — not financial advice.</strong> Bands: 85–100 Excellent Candidate · 75–84 Strong Candidate · 65–74 Worth Investigating · 50–64 Significant Weaknesses · &lt;50 Generally Avoid. Metrics are computed from public Yahoo Finance multi-year filings and consensus estimates; always verify against official annual reports.
     </p>
   </div>
-  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 id="help-title" style="font-size:1.15rem;">How to Read the Quality & Value Screener</h2>
-        <button class="modal-close" id="close-help">Close &times;</button>
-      </div>
-
-      <h3>1. Total Score (0–100) = Quality (70) + Valuation (30)</h3>
-      <p>Every company is scored on two separate dimensions so high-margin businesses cannot hide an expensive share price—and cheap stocks cannot hide a weak balance sheet.</p>
-      <ul>
-        <li><strong>85–100 (Excellent Candidate):</strong> Elite multi-year capital efficiency, strong free cash flow, and an attractive valuation.</li>
-        <li><strong>75–84 (Strong Candidate):</strong> Solid fundamentals with reasonable pricing relative to sector peers.</li>
-        <li><strong>65–74 (Worth Investigating):</strong> Good business quality or valuation, with at least one mixed metric.</li>
-        <li><strong>Below 65:</strong> Significant fundamental weaknesses or stretched valuation multiples.</li>
-      </ul>
-
-      <h3>2. Quality Score Pillars (70 Points)</h3>
-      <ul>
-        <li><strong>Avg ROCE (20 pts):</strong> Multi-year average Return on Capital Employed (<code>EBIT &divide; Capital Employed</code>), measuring how efficiently management turns invested capital into operating profit.</li>
-        <li><strong>FCF Margin (20 pts):</strong> Free Cash Flow as a percentage of revenue, paired with how many of the last 4 fiscal years generated positive cash flow.</li>
-        <li><strong>Gross Margin (10 pts):</strong> Benchmarked against each company's sector median, plus whether margins are improving, stable, or falling.</li>
-        <li><strong>Growth (10 pts):</strong> Rewards balanced progress across both Earnings Growth and Revenue Growth.</li>
-        <li><strong>Balance Sheet (10 pts):</strong> Evaluates Net Debt / EBITDA and Interest Coverage (<code>EBIT &divide; Interest Expense</code>) to ensure debt is easily serviceable.</li>
-      </ul>
-
-      <h3>3. Valuation Score Pillars (30 Points)</h3>
-      <ul>
-        <li><strong>Fwd P/E vs Sector (10 pts):</strong> Compares Forward P/E against the sector median.</li>
-        <li><strong>EV/EBIT & Multiple Trend (10 pts):</strong> Checks Enterprise Value to EBIT and whether Forward P/E is compressing below Trailing P/E.</li>
-        <li><strong>FCF Yield (10 pts):</strong> Free Cash Flow divided by Market Cap—showing the annual cash return generated relative to today's share price, alongside current Dividend Yield.</li>
-        <li><strong>Analyst View & Target Upside:</strong> Shows consensus analyst rating, implied percentage move to the 12-month consensus price target (<code>PT</code>), and the number of covering analysts.</li>
-      </ul>
-
-      <h3>4. Red-Flag Warning Badges</h3>
-      <p>Red tags appear automatically whenever a stock triggers a caution rule—such as <strong>Inconsistent FCF</strong>, <strong>High Leverage / Low Coverage</strong>, <strong>Earnings Deterioration</strong>, <strong>Rich Valuation</strong>, or a <strong>Sector-Specific Balance Sheet</strong> (banks, insurers, and REITs).</p>
-    </div>
-  </div>
  
   <script>
     let allStocks = [];
@@ -422,7 +385,6 @@
       .catch(() => {
         document.getElementById("dataset-badge").textContent = "Run workflow to generate screener_data.json";
       });
-  </script>
     const helpModal = document.getElementById("help-modal");
     document.getElementById("open-help").addEventListener("click", () => helpModal.classList.add("open"));
     document.getElementById("close-help").addEventListener("click", () => helpModal.classList.remove("open"));
@@ -433,6 +395,43 @@
       if (e.key === "Escape") helpModal.classList.remove("open");
     });
   </script>
+    <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="help-title" style="font-size:1.15rem;">How to Read the Quality & Value Screener</h2>
+        <button class="modal-close" id="close-help">Close &times;</button>
+      </div>
+
+      <h3>1. Total Score (0–100) = Quality (70) + Valuation (30)</h3>
+      <p>Every company is scored on two separate dimensions so high-margin businesses cannot hide an expensive share price—and cheap stocks cannot hide a weak balance sheet.</p>
+      <ul>
+        <li><strong>85–100 (Excellent Candidate):</strong> Elite multi-year capital efficiency, strong free cash flow, and an attractive valuation.</li>
+        <li><strong>75–84 (Strong Candidate):</strong> Solid fundamentals with reasonable pricing relative to sector peers.</li>
+        <li><strong>65–74 (Worth Investigating):</strong> Good business quality or valuation, with at least one mixed metric.</li>
+        <li><strong>Below 65:</strong> Significant fundamental weaknesses or stretched valuation multiples.</li>
+      </ul>
+
+      <h3>2. Quality Score Pillars (70 Points)</h3>
+      <ul>
+        <li><strong>Avg ROCE (20 pts):</strong> Multi-year average Return on Capital Employed (<code>EBIT &divide; Capital Employed</code>), measuring how efficiently management turns invested capital into operating profit.</li>
+        <li><strong>FCF Margin (20 pts):</strong> Free Cash Flow as a percentage of revenue, paired with how many of the last 4 fiscal years generated positive cash flow.</li>
+        <li><strong>Gross Margin (10 pts):</strong> Benchmarked against each company's sector median, plus whether margins are improving, stable, or falling.</li>
+        <li><strong>Growth (10 pts):</strong> Rewards balanced progress across both Earnings Growth and Revenue Growth.</li>
+        <li><strong>Balance Sheet (10 pts):</strong> Evaluates Net Debt / EBITDA and Interest Coverage (<code>EBIT &divide; Interest Expense</code>) to ensure debt is easily serviceable.</li>
+      </ul>
+
+      <h3>3. Valuation Score Pillars (30 Points)</h3>
+      <ul>
+        <li><strong>Fwd P/E vs Sector (10 pts):</strong> Compares Forward P/E against the sector median.</li>
+        <li><strong>EV/EBIT & Multiple Trend (10 pts):</strong> Checks Enterprise Value to EBIT and whether Forward P/E is compressing below Trailing P/E.</li>
+        <li><strong>FCF Yield (10 pts):</strong> Free Cash Flow divided by Market Cap—showing the annual cash return generated relative to today's share price, alongside current Dividend Yield.</li>
+        <li><strong>Analyst View & Target Upside:</strong> Shows consensus analyst rating, implied percentage move to the 12-month consensus price target (<code>PT</code>), and the number of covering analysts.</li>
+      </ul>
+
+      <h3>4. Red-Flag Warning Badges</h3>
+      <p>Red tags appear automatically whenever a stock triggers a caution rule—such as <strong>Inconsistent FCF</strong>, <strong>High Leverage / Low Coverage</strong>, <strong>Earnings Deterioration</strong>, <strong>Rich Valuation</strong>, or a <strong>Sector-Specific Balance Sheet</strong> (banks, insurers, and REITs).</p>
+    </div>
+  </div>
 </body>
 </html>
 
