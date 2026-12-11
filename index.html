@@ -332,3 +332,123 @@
     <footer class="disclaimers" id="disclaimers">
       <h2>* Data notes &amp; limitations</h2>
       <ul>
+
+                <li><strong>Delayed data:</strong> refreshes daily using cached closes; figures may not reflect intraday moves or provider corrections.</li>
+        <li><strong>ETF proxies:</strong> where an ETF represents an index or sector, returns can differ from the underlying index due to fees, tracking error, and dividends.</li>
+        <li><strong>Flows are estimates:</strong> flow calculations are derived from daily price-volume pressure and NAV proxies; they are not a complete record of all investor trading.</li>
+        <li><strong>Coverage varies:</strong> global and regional sector classifications, available funds, currencies, and reporting dates are not perfectly comparable.</li>
+        <li><strong>Not investment advice:</strong> heatmaps and flow signals describe market data; they do not predict future returns or constitute recommendations.</li>
+      </ul>
+      <div class="footer-meta">Cached daily snapshot · No trading signals or investment advice.</div>
+    </footer>
+  </div>
+  <script>
+    const CACHE_KEY = "market_flow_dashboard_v2";
+    const CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+    let state = { market: "USA", period: "1M", data: null };
+
+    async function fetchFreshData() {
+      const response = await fetch("market_data.json?t=" + Date.now());
+      if (!response.ok) throw new Error("Cached market_data.json not ready yet");
+      return await response.json();
+    }
+
+    async function loadData(forceRefresh = false) {
+      const badge = document.getElementById("cache-badge");
+      if (!forceRefresh) {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Date.now() - parsed.timestamp < CACHE_TTL_MS) {
+            state.data = parsed;
+            badge.textContent = "Cached: " + (parsed.last_updated_utc || new Date(parsed.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+            render();
+            return;
+          }
+        }
+      }
+      badge.textContent = "Loading live cache...";
+      try {
+        const fresh = await fetchFreshData();
+        localStorage.setItem(CACHE_KEY, JSON.stringify(fresh));
+        state.data = fresh;
+        badge.textContent = "Updated: " + (fresh.last_updated_utc || new Date(fresh.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+        render();
+      } catch (err) {
+        badge.textContent = "Waiting for market_data.json...";
+      }
+    }
+
+    function getHeatStyle(pct) {
+      if (pct >= 4) return { bg: "var(--strong-rise)", border: "var(--strong-rise-border)" };
+      if (pct >= 1.5) return { bg: "var(--mod-rise)", border: "var(--mod-rise-border)" };
+      if (pct >= 0) return { bg: "var(--small-rise)", border: "var(--small-rise-border)" };
+      if (pct > -1.5) return { bg: "var(--small-fall)", border: "var(--small-fall-border)" };
+      if (pct > -4) return { bg: "var(--mod-fall)", border: "var(--mod-fall-border)" };
+      return { bg: "var(--strong-fall)", border: "var(--strong-fall-border)" };
+    }
+
+    function render() {
+      const marketData = state.data && state.data.markets ? state.data.markets[state.market] : null;
+      if (!marketData) return;
+      const p = state.period;
+
+      document.getElementById("overview-grid").innerHTML = (marketData.indices || []).map(idx => {
+        const val = idx.returns[p] || 0;
+        const sign = val > 0 ? "+" : "";
+        return '<div class="card"><div class="card-top"><span class="card-title">' + idx.name + '</span><span class="ticker">' + idx.ticker + '</span></div><div class="metric-big" style="color:' + (val >= 0 ? '#4ade80' : '#f87171') + '">' + sign + val.toFixed(2) + '%</div><div class="sub-metric">' + p + ' price return</div></div>';
+      }).join("");
+
+      const sectors = marketData.sectors || [];
+      const sectorSection = document.getElementById("sector-section");
+      const rotationSection = document.getElementById("rotation-section");
+
+      if (sectors.length === 0) {
+        sectorSection.style.display = "none";
+        rotationSection.style.display = "none";
+        return;
+      }
+
+      sectorSection.style.display = "block";
+      rotationSection.style.display = "block";
+
+      document.getElementById("sector-grid").innerHTML = sectors.map(sec => {
+        const ret = sec.returns[p] || 0;
+        const flow = sec.flows[p] || 0;
+        const style = getHeatStyle(ret);
+        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';"><div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">' + sec.ticker + '</span></div><div class="metric-big">' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</div><div class="sub-metric">Est. Net Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div></div>';
+      }).join("");
+
+      document.getElementById("rotation-grid").innerHTML = sectors.map(sec => {
+        const ret = sec.returns[p] || 0;
+        const flow = sec.flows[p] || 0;
+        const agrees = (ret >= 0 && flow >= 0) || (ret < 0 && flow < 0);
+        const label = agrees
+          ? (ret >= 0 ? "Agreement: Price Up + Inflows" : "Agreement: Price Down + Outflows")
+          : (ret >= 0 ? "Divergence: Price Up on Outflows" : "Divergence: Price Down on Inflows");
+        return '<div class="card"><div class="card-top"><span class="card-title">' + sec.name + ' (' + sec.ticker + ')</span><span class="ticker">' + p + '</span></div><div class="sub-metric">Price: <strong>' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</strong> · Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div><span class="signal-pill ' + (agrees ? "sig-agree" : "sig-diverge") + '">' + label + '</span></div>';
+      }).join("");
+    }
+
+    document.getElementById("market-pills").addEventListener("click", e => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#market-pills .pill").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      state.market = e.target.dataset.market;
+      render();
+    });
+
+    document.getElementById("period-pills").addEventListener("click", e => {
+      if (!e.target.classList.contains("pill")) return;
+      document.querySelectorAll("#period-pills .pill").forEach(b => b.classList.remove("active"));
+      e.target.classList.add("active");
+      state.period = e.target.dataset.period;
+      render();
+    });
+
+    document.getElementById("refresh-btn").addEventListener("click", () => loadData(true));
+    loadData(false);
+  </script>
+</body>
+</html>
+
