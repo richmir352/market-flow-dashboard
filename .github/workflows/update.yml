@@ -1,3 +1,30 @@
+name: Update Market Flow Cache
+
+on:
+  schedule:
+    - cron: '30 22 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch market data and build cache
+        env:
+          ALPHA_VANTAGE_KEY: ${{ secrets.ALPHA_VANTAGE_KEY }}
+        run: python update_data.py
+
       - name: Commit updated cache files
         run: |
           git config user.name "github-actions[bot]"
@@ -5,3 +32,4 @@
           git add history_cache.json market_data.json
           git commit -m "Update daily incremental market cache" || exit 0
           git push
+
