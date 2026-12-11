@@ -484,8 +484,8 @@
       });
 
       const globalSectors = (markets.Global && markets.Global.sectors) || [];
-      const usaSectors = (markets.USA && markets.USA.sectors) || [];
-      return { indices: allIndices, sectors: [...globalSectors, ...usaSectors] };
+      return { indices: allIndices, sectors: globalSectors };
+
     }
 
     function render() {
