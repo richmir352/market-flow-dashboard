@@ -54,8 +54,10 @@ def update_symbol_history(symbol, history):
     existing = history.get(symbol, {})
     mode = "compact" if len(existing) >= 260 else "full"
 
-    base = "https://alphavantage.co"
-    url = f"{base}?function=TIME_SERIES_DAILY&symbol={symbol}&outputsize={mode}&apikey={API_KEY}"
+    host = "www.alphavantage.co"
+    path = "/query?function=TIME_SERIES_DAILY&symbol="
+    url = "https://" + host + path + symbol + "&outputsize=" + mode + "&apikey=" + API_KEY
+
 
     req = urllib.request.urlopen(url, timeout=30)
     data = json.loads(req.read().decode("utf-8"))
