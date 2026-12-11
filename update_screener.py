@@ -20,25 +20,26 @@ REGIONS = [
 DEFENSIVE_SECTORS = {"Consumer Defensive", "Consumer Staples", "Healthcare", "Utilities"}
 SPECIAL_SECTORS = {"Financial Services", "Real Estate"}
 
-def run_screen(query, region_label, seen, candidates, limit=20):
+def run_screen(query, region_label, seen, candidates, limit=20, sort_field="returnonequity.lasttwelvemonths"):
     try:
-        res = yf.screen(query, sortField="returnonequity.lasttwelvemonths", sortAsc=False, size=limit)
+        res = yf.screen(query, sortField=sort_field, sortAsc=False, size=limit)
         quotes = res.get("quotes", []) if isinstance(res, dict) else []
         for q in quotes:
             sym = q.get("symbol")
-            if sym and sym not in seen:
+            short_name = (q.get("shortName") or "").upper()
+            if sym and sym not in seen and not sym.endswith(".NE") and "CDR" not in short_name:
                 seen.add(sym)
                 candidates.append({"ticker": sym, "region": region_label})
     except Exception as e:
         print(f"Screen error for {region_label}: {e}")
 
 def discover_candidates():
-    """Focuses on large-cap (> $10B) defensive leaders and all-sector quality compounders."""
+    """Discovers largest defensive mega-caps plus highest-ROE quality compounders across regions."""
     seen = set()
     candidates = []
 
     for reg in REGIONS:
-        # Pass 1: Large-cap defensive sectors (> $10B)
+        # Pass 1: Largest defensive mega-caps (> $10B, sorted by Market Cap)
         defensive_query = EquityQuery(
             "and",
             [
@@ -56,9 +57,9 @@ def discover_candidates():
                 EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 45]),
             ],
         )
-        run_screen(defensive_query, reg["label"], seen, candidates, limit=18)
+        run_screen(defensive_query, reg["label"], seen, candidates, limit=18, sort_field="intradaymarketcap")
 
-        # Pass 2: Large-cap quality compounders across all sectors (> $10B)
+        # Pass 2: Highest-ROE quality compounders across all sectors (> $10B)
         broad_query = EquityQuery(
             "and",
             [
@@ -68,7 +69,7 @@ def discover_candidates():
                 EquityQuery("btwn", ["peratio.lasttwelvemonths", 4, 40]),
             ],
         )
-        run_screen(broad_query, reg["label"], seen, candidates, limit=18)
+        run_screen(broad_query, reg["label"], seen, candidates, limit=18, sort_field="returnonequity.lasttwelvemonths")
 
     return candidates
 
