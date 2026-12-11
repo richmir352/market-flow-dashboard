@@ -1,0 +1,958 @@
+html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Large-Cap Quality &amp; Value Screener</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --good: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.45;
+    }
+    .container { max-width: 1480px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.01em; }
+    .subtitle { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-btn, .help-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover, .help-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .help-btn {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+    .meta-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .ms-wrap { position: relative; display: inline-block; }
+    .ms-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease;
+    }
+    .ms-btn:hover, .ms-btn.active { border-color: var(--accent); }
+    .ms-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 245px;
+      max-height: 360px;
+      overflow-y: auto;
+      background: #161f33;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px;
+      z-index: 60;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    }
+    .ms-menu.open { display: block; }
+    .ms-menu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
+    }
+    .ms-link {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 4px;
+    }
+    .ms-link:hover { text-decoration: underline; }
+    .ms-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 4px;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    .ms-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .ms-item input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .ms-menu-foot { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); text-align: right; }
+    .ms-done {
+      background: var(--accent);
+      color: #0b1120;
+      border: none;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .toggle-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .toolbar-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .count-wrap { display: flex; align-items: center; gap: 10px; font-size: 0.83rem; color: var(--muted); }
+    .count-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .reset-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .reset-btn:hover { text-decoration: underline; }
+    .export-menu { right: 0; left: auto; min-width: 215px; padding: 6px; }
+    .export-opt {
+      width: 100%;
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .export-opt:hover { background: rgba(56, 189, 248, 0.14); color: var(--accent); }
+    .export-sub { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    thead th {
+      background: #0f172a;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    thead th:hover { color: var(--text); }
+    tbody tr { border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
+    td { padding: 11px 12px; vertical-align: top; }
+    .col-score { min-width: 102px; white-space: nowrap; }
+    .col-qv { min-width: 88px; white-space: nowrap; }
+    .col-company { min-width: 245px; }
+    .col-roce { min-width: 126px; white-space: nowrap; }
+    .col-fcfm { min-width: 152px; white-space: nowrap; }
+    .col-fcfy { min-width: 104px; white-space: nowrap; }
+    .col-val { min-width: 132px; white-space: nowrap; }
+    .col-gm { min-width: 122px; white-space: nowrap; }
+    .col-grow { min-width: 124px; white-space: nowrap; }
+    .col-bs { min-width: 146px; white-space: nowrap; }
+    .col-cons { min-width: 148px; white-space: nowrap; }
+    .score-pill { display: inline-block; padding: 3px 9px; border-radius: 6px; font-weight: 800; font-size: 0.84rem; }
+    .score-exceptional { background: rgba(45, 212, 191, 0.22); color: #5eead4; border: 1px solid rgba(45, 212, 191, 0.55); }
+    .score-strong { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .score-good { background: rgba(251, 191, 36, 0.16); color: #fcd34d; border: 1px solid rgba(251, 191, 36, 0.38); }
+    .score-average { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.38); }
+    .score-weak { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.45); }
+    .band-label { font-size: 0.75rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .main-val { font-weight: 700; font-size: 0.86rem; }
+    .sub-val { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .good { color: var(--good); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    .co-title { font-weight: 700; color: var(--text); font-size: 0.88rem; }
+    .ticker-tag { color: var(--accent); font-weight: 600; font-size: 0.78rem; margin-left: 4px; }
+    .co-meta { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .badge-def {
+      background: rgba(56, 189, 248, 0.13);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .badge-flag {
+      background: rgba(248, 113, 113, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      padding: 1px 7px;
+      border-radius: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .disclaimer { margin-top: 14px; font-size: 0.78rem; color: var(--muted); }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-close {
+      background: #1f2937;
+      color: var(--text);
+      border: 1px solid #374151;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+    .modal-box h3 { font-size: 0.96rem; color: var(--accent); margin: 14px 0 6px; }
+    .modal-box p, .modal-box li { font-size: 0.85rem; color: #d1d5db; margin-bottom: 6px; }
+    .modal-box ul { padding-left: 18px; }
+    .bd-summary {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: #e5e7eb;
+    }
+    .bd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 680px) { .bd-grid { grid-template-columns: 1fr; } }
+    .bd-card { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .bd-card h4 { font-size: 0.84rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); margin-bottom: 10px; }
+    .pillar-row { margin-bottom: 10px; }
+    .pillar-top { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+    .pillar-bar { height: 7px; background: #1f2937; border-radius: 999px; overflow: hidden; }
+    .pillar-fill { height: 100%; background: var(--good); border-radius: 999px; }
+    .pillar-detail { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .print-header { display: none; }
+    @page { size: landscape; margin: 10mm; }
+    @media print {
+      body {
+        background: #0b1120 !important;
+        color: #f3f4f6 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header, .controls, .toolbar-sub, .modal-backdrop { display: none !important; }
+      .print-header { display: block !important; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+      .print-header h2 { font-size: 1.1rem; color: #f3f4f6; }
+      .print-header p { font-size: 0.78rem; color: #9ca3af; margin-top: 2px; }
+      .table-wrap { overflow: visible !important; border: 1px solid #334155 !important; }
+      table { font-size: 0.72rem !important; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; }
+      th, td { padding: 6px 7px !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="print-header" id="print-header">
+      <h2>Large-Cap Quality &amp; Value Screener</h2>
+      <p id="print-meta"></p>
+    </div>
+
+    <header>
+      <div>
+        <div class="title-row">
+          <h1>Large-Cap Quality &amp; Value Screener</h1>
+          <button class="help-btn" id="open-help" type="button">How to read this</button>
+        </div>
+        <p class="subtitle">70-pt Business Quality + 30-pt Valuation · Click any row for a plain-English score breakdown</p>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="nav-btn">&larr; Market Flow Dashboard</a>
+        <div class="meta-badge" id="dataset-meta">Dataset: Loading...</div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="ms-wrap" id="wrap-regions">
+        <button class="ms-btn" type="button" data-menu="menu-regions" id="btn-regions">Regions (All) &#9662;</button>
+        <div class="ms-menu" id="menu-regions">
+          <div class="ms-menu-head">
+            <button class="ms-link" type="button" data-action="all" data-target="regions">Select all</button>
+            <button class="ms-link" type="button" data-action="none" data-target="regions">Clear all</button>
+          </div>
+          <div id="list-regions"></div>
+          <div class="ms-menu-foot"><button class="ms-done" type="button">Done</button></div>
+        </div>
+      </div>
+
+      <div class="ms-wrap" id="wrap-sectors">
+        <button class="ms-btn" type="button" data-menu="menu-sectors" id="btn-sectors">Sectors (All) &#9662;</button>
+        <div class="ms-menu" id="menu-sectors">
+          <div class="ms-menu-head">
+            <button class="ms-link" type="button" data-action="all" data-target="sectors">Select all</button>
+            <button class="ms-link" type="button" data-action="none" data-target="sectors">Clear all</button>
+          </div>
+          <div id="list-sectors"></div>
+          <div class="ms-menu-foot"><button class="ms-done" type="button">Done</button></div>
+        </div>
+      </div>
+
+      <div class="ms-wrap" id="wrap-bands">
+        <button class="ms-btn" type="button" data-menu="menu-bands" id="btn-bands">Score Ranges (All) &#9662;</button>
+        <div class="ms-menu" id="menu-bands">
+          <div class="ms-menu-head">
+            <button class="ms-link" type="button" data-action="all" data-target="bands">Select all</button>
+            <button class="ms-link" type="button" data-action="none" data-target="bands">Clear all</button>
+          </div>
+          <div id="list-bands"></div>
+          <div class="ms-menu-foot"><button class="ms-done" type="button">Done</button></div>
+        </div>
+      </div>
+
+      <button class="toggle-btn" id="toggle-defensive" type="button">Defensive Only</button>
+      <button class="toggle-btn" id="toggle-noflags" type="button">No Red Flags</button>
+    </div>
+
+    <div class="toolbar-sub">
+      <div class="count-wrap">
+        <span class="count-pill" id="result-count">Showing 0 of 0 companies</span>
+        <button class="reset-btn" id="reset-filters" type="button">Reset filters</button>
+      </div>
+
+      <div class="ms-wrap" id="wrap-export">
+        <button class="ms-btn" type="button" data-menu="menu-export" id="btn-export">Export &#9662;</button>
+        <div class="ms-menu export-menu" id="menu-export">
+          <button class="export-opt" id="export-csv" type="button">
+            <span>Export as CSV</span>
+            <span class="export-sub">Excel / Sheets</span>
+          </button>
+          <button class="export-opt" id="export-pdf" type="button">
+            <span>Export as PDF</span>
+            <span class="export-sub">Landscape view</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-score" data-sort="total_score">Total Score &#9662;</th>
+            <th class="col-qv" data-sort="quality_score">Quality / Value</th>
+            <th class="col-company" data-sort="name">Company &amp; Flags</th>
+            <th class="col-roce" data-sort="avg_roce">4-Yr Avg ROCE</th>
+            <th class="col-fcfm" data-sort="avg_fcf_margin">FCF Margin</th>
+            <th class="col-fcfy" data-sort="fcf_yield">FCF Yield</th>
+            <th class="col-val" data-sort="fwd_pe">Valuation</th>
+            <th class="col-gm" data-sort="gm_pct">Gross Margin</th>
+            <th class="col-grow" data-sort="eps_growth_pct">Growth</th>
+            <th class="col-bs" data-sort="nd_ebitda">Balance Sheet</th>
+            <th class="col-cons" data-sort="upside_pct">Wall St. Consensus</th>
+          </tr>
+        </thead>
+        <tbody id="screener-body"></tbody>
+      </table>
+    </div>
+
+    <p class="disclaimer">
+      Screening research tool only &mdash; not personal investment advice. Score tiers: 85&ndash;100 Exceptional, 70&ndash;84 Strong, 55&ndash;69 Good, 40&ndash;54 Average, Below 40 Weak.
+    </p>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="help-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>How to Read This Screener</h2>
+        <button class="modal-close" id="close-help" type="button">Close &times;</button>
+      </div>
+      <p>Every company is graded objectively out of <strong>100 points</strong> using <strong>70 points for Business Quality</strong> and <strong>30 points for Valuation</strong>. Click any row in the table to see its plain-English breakdown.</p>
+
+      <h3>Score Tiers</h3>
+      <ul>
+        <li><strong>85&ndash;100 (Teal &mdash; Exceptional):</strong> Elite capital returns, strong cash flow, clean balance sheet, and attractive valuation.</li>
+        <li><strong>70&ndash;84 (Green &mdash; Strong):</strong> High-quality business trading at a sensible or discounted price.</li>
+        <li><strong>55&ndash;69 (Amber &mdash; Good):</strong> Solid blue-chip or compounder held back by one trade-off (such as a rich share price or acquisition debt).</li>
+        <li><strong>40&ndash;54 (Blue &mdash; Average):</strong> Mixed fundamentals, cyclical headwinds, or average valuation.</li>
+        <li><strong>Below 40 (Red &mdash; Weak):</strong> Multiple fundamental, balance-sheet, or valuation concerns.</li>
+      </ul>
+
+      <h3>Plain-English Metric Glossary</h3>
+      <ul>
+        <li><strong>4-Yr Avg ROCE (Return on Capital Employed):</strong> How much operating profit the company generates for every $1 or &pound;1 invested in the business across its last 4 full annual fiscal years (<em>Latest FY</em> = most recent annual report). Above 15% is strong.</li>
+        <li><strong>FCF Margin &amp; Cash-Positive Years:</strong> Free Cash Flow is real cash left over after paying all bills and maintaining equipment. <em>4/4 yrs cash-positive</em> means it generated surplus cash in all 4 of the last 4 years.</li>
+        <li><strong>FCF Yield &amp; Div:</strong> Annual Free Cash Flow divided by the company's current market value (higher = cheaper), with annual dividend yield shown underneath.</li>
+        <li><strong>Valuation (Fwd P/E vs. Sector Median &amp; EV/EBIT):</strong> <em>Fwd P/E</em> is how many years of expected profits today's share price costs compared to sector peers. <em>EV/EBIT</em> includes company debt in the price tag so heavily indebted firms don't look artificially cheap.</li>
+        <li><strong>Growth (EPS &amp; Rev):</strong> <em>EPS</em> (Earnings Per Share) is profit per share; <em>Rev</em> is total sales growth. Extreme spikes above 999% display as <em>&gt;999%</em> in the table (click the row to see the exact figure).</li>
+        <li><strong>Balance Sheet (ND/EBITDA &amp; Int Cov):</strong> <em>ND/EBITDA</em> is how many years of operating cash profit it would take to pay off net debt (under 2.0x is comfortable). <em>Int Cov</em> is how many times operating profit covers annual interest bills (above 5x is safe).</li>
+        <li><strong>Wall St. Consensus:</strong> External broker ratings and average price-target upside shown purely as an independent reference &mdash; not included in the 100-point score.</li>
+      </ul>
+
+      <h3>Warning Badges</h3>
+      <ul>
+        <li><strong>Inconsistent FCF:</strong> Positive free cash flow in 2 or fewer of the last 4 annual reports.</li>
+        <li><strong>High Leverage / Low Coverage:</strong> Net Debt/EBITDA above 3.5x or Interest Coverage below 3.0x.</li>
+        <li><strong>Earnings Deterioration:</strong> Both EPS growth (&lt; &minus;10%) and revenue growth (&lt; 0%) are declining.</li>
+        <li><strong>Rich Valuation:</strong> Forward P/E is more than 35% above the sector median.</li>
+        <li><strong>P/E vs EV/EBIT Gap:</strong> Forward P/E looks cheap (&lt; 12x) while EV/EBIT is high (&gt; 25x), signalling debt or non-operating earnings distortions worth checking.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Company Breakdown Modal -->
+  <div class="modal-backdrop" id="bd-modal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <h2 id="bd-title">Company Breakdown</h2>
+          <p class="sub-val" id="bd-sub"></p>
+        </div>
+        <button class="modal-close" id="close-bd" type="button">Close &times;</button>
+      </div>
+      <div class="bd-summary" id="bd-summary"></div>
+      <div class="bd-grid">
+        <div class="bd-card">
+          <h4 id="bd-q-head">Business Quality (0 / 70)</h4>
+          <div id="bd-q-bars"></div>
+        </div>
+        <div class="bd-card">
+          <h4 id="bd-v-head">Valuation (0 / 30)</h4>
+          <div id="bd-v-bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const REGION_OPTIONS = ["UK", "USA", "Europe", "Canada"];
+    const BAND_OPTIONS = [
+      { value: "Exceptional", label: "85–100 · Exceptional" },
+      { value: "Strong", label: "70–84 · Strong" },
+      { value: "Good", label: "55–69 · Good" },
+      { value: "Average", label: "40–54 · Average" },
+      { value: "Weak", label: "Below 40 · Weak" }
+    ];
+
+    let allStocks = [];
+    let currentFiltered = [];
+    let sectorOptions = [];
+    let selectedRegions = new Set(REGION_OPTIONS);
+    let selectedSectors = new Set();
+    let selectedBands = new Set(BAND_OPTIONS.map(b => b.value));
+    let onlyDefensive = false;
+    let onlyNoFlags = false;
+    let sortKey = "total_score";
+    let sortAsc = false;
+    let datasetUpdated = "";
+
+    function fmtPct(v, dec = 1, cap999 = false) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "—";
+      if (cap999 && v > 999) return ">999%";
+      if (cap999 && v < -999) return "<-999%";
+      return v.toFixed(dec) + "%";
+    }
+    function fmtSignedPct(v, dec = 1) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "—";
+      return (v > 0 ? "+" : "") + v.toFixed(dec) + "%";
+    }
+    function fmtX(v, dec = 1) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "—";
+      return v.toFixed(dec) + "x";
+    }
+    function scoreClass(score) {
+      if (score >= 85) return "score-exceptional";
+      if (score >= 70) return "score-strong";
+      if (score >= 55) return "score-good";
+      if (score >= 40) return "score-average";
+      return "score-weak";
+    }
+
+    function buildCheckboxes(containerId, items, selectedSet, onChange) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = "";
+      items.forEach(item => {
+        const val = typeof item === "string" ? item : item.value;
+        const lbl = typeof item === "string" ? item : item.label;
+        const row = document.createElement("label");
+        row.className = "ms-item";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = selectedSet.has(val);
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedSet.add(val);
+          else selectedSet.delete(val);
+          onChange();
+        });
+        const span = document.createElement("span");
+        span.textContent = lbl;
+        row.appendChild(cb);
+        row.appendChild(span);
+        box.appendChild(row);
+      });
+    }
+
+    function updateFilterLabels() {
+      const rBtn = document.getElementById("btn-regions");
+      rBtn.textContent = selectedRegions.size === REGION_OPTIONS.length
+        ? "Regions (All) ▾"
+        : `Regions (${selectedRegions.size}/${REGION_OPTIONS.length}) ▾`;
+
+      const sBtn = document.getElementById("btn-sectors");
+      sBtn.textContent = selectedSectors.size === sectorOptions.length
+        ? "Sectors (All) ▾"
+        : `Sectors (${selectedSectors.size}/${sectorOptions.length}) ▾`;
+
+      const bBtn = document.getElementById("btn-bands");
+      bBtn.textContent = selectedBands.size === BAND_OPTIONS.length
+        ? "Score Ranges (All) ▾"
+        : `Score Ranges (${selectedBands.size}/${BAND_OPTIONS.length}) ▾`;
+
+      const isFiltered =
+        selectedRegions.size !== REGION_OPTIONS.length ||
+        selectedSectors.size !== sectorOptions.length ||
+        selectedBands.size !== BAND_OPTIONS.length ||
+        onlyDefensive ||
+        onlyNoFlags;
+      document.getElementById("reset-filters").style.display = isFiltered ? "inline" : "none";
+    }
+
+    function buildPlainSummary(s) {
+      const strengths = [];
+      const tradeoffs = [];
+      if (s.avg_roce !== null && s.avg_roce >= 18) strengths.push(`strong returns on capital (${s.avg_roce.toFixed(1)}% 4-yr ROCE)`);
+      else if (s.avg_roce !== null && s.avg_roce < 12) tradeoffs.push(`modest capital returns (${s.avg_roce.toFixed(1)}% ROCE)`);
+
+      if (s.avg_fcf_margin !== null && s.avg_fcf_margin >= 15 && s.pos_fcf_years >= 4) {
+        strengths.push(`consistent cash generation (${s.avg_fcf_margin.toFixed(1)}% FCF margin, ${s.pos_fcf_years}/${s.total_fcf_years} yrs cash-positive)`);
+      } else if (s.pos_fcf_years <= 2 && s.total_fcf_years >= 3) {
+        tradeoffs.push(`lumpy cash flow (${s.pos_fcf_years}/${s.total_fcf_years} yrs cash-positive)`);
+      }
+
+      if (s.gm_pct !== null && s.gm_pct >= (s.sector_median_gm || 45) + 5) {
+        strengths.push(`above-peer gross margins (${s.gm_pct.toFixed(1)}%)`);
+      }
+      if (s.eps_growth_pct !== null && s.eps_growth_pct >= 8 && s.rev_growth_pct !== null && s.rev_growth_pct >= 5) {
+        strengths.push(`solid top- and bottom-line growth (${fmtSignedPct(s.rev_growth_pct)} rev, ${fmtSignedPct(s.eps_growth_pct)} EPS)`);
+      }
+      if (s.nd_ebitda !== null && s.nd_ebitda > 2.5) {
+        tradeoffs.push(`elevated borrowing (${s.nd_ebitda.toFixed(2)}x Net Debt/EBITDA)`);
+      }
+      if (s.fwd_pe !== null && s.sector_median_pe && s.fwd_pe > s.sector_median_pe * 1.2) {
+        tradeoffs.push(`an expensive share price (${s.fwd_pe.toFixed(1)}x Fwd P/E vs ${s.sector_median_pe.toFixed(1)}x sector median)`);
+      } else if (s.fwd_pe !== null && s.sector_median_pe && s.fwd_pe < s.sector_median_pe * 0.85) {
+        strengths.push(`an attractive valuation (${s.fwd_pe.toFixed(1)}x Fwd P/E vs ${s.sector_median_pe.toFixed(1)}x sector median)`);
+      }
+
+      let text = `${s.name} scores ${s.total_score}/100 (${s.band}). `;
+      if (strengths.length) text += `Supported by ${strengths.join(", ")}. `;
+      if (tradeoffs.length) text += `Held back by ${tradeoffs.join(", ")}. `;
+      if (s.flags && s.flags.length) text += `Active flags to check: ${s.flags.join(", ")}.`;
+      return text.trim();
+    }
+
+    function openBreakdown(s) {
+      document.getElementById("bd-title").textContent = `${s.name} (${s.ticker}) — ${s.total_score}/100 (${s.band})`;
+      document.getElementById("bd-sub").textContent = `${s.region} · ${s.sector} · Market Cap $${s.market_cap_b}B`;
+      document.getElementById("bd-summary").textContent = buildPlainSummary(s);
+      document.getElementById("bd-q-head").textContent = `Business Quality (${s.quality_score} / 70)`;
+      document.getElementById("bd-v-head").textContent = `Valuation (${s.valuation_score} / 30)`;
+
+      const p = s.pillars || {};
+      const qItems = [
+        { name: "4-Yr Avg ROCE", pts: p.q_roce ?? 0, max: 20, detail: `4-Yr Avg: ${fmtPct(s.avg_roce)} · Latest FY: ${fmtPct(s.latest_roce)}` },
+        { name: "FCF Margin & Consistency", pts: p.q_fcf ?? 0, max: 20, detail: `Avg Margin: ${fmtPct(s.avg_fcf_margin)} · ${s.pos_fcf_years}/${s.total_fcf_years} yrs cash-positive` },
+        { name: "Gross Margin vs Sector", pts: p.q_gm ?? 0, max: 10, detail: `${fmtPct(s.gm_pct)} vs ${fmtPct(s.sector_median_gm)} sector median (${s.gm_trend})` },
+        { name: "Balanced Growth", pts: p.q_growth ?? 0, max: 10, detail: `EPS: ${fmtSignedPct(s.eps_growth_pct)} · Revenue: ${fmtSignedPct(s.rev_growth_pct)}` },
+        { name: "Balance Sheet Safety", pts: p.q_bs ?? 0, max: 10, detail: `ND/EBITDA: ${fmtX(s.nd_ebitda, 2)} · Interest Coverage: ${fmtX(s.int_cov, 1)}` }
+      ];
+      const vItems = [
+        { name: "Forward P/E vs Sector", pts: p.v_pe ?? 0, max: 10, detail: `${fmtX(s.fwd_pe)} vs ${fmtX(s.sector_median_pe)} sector median` },
+        { name: "EV/EBIT & Multiple Trend", pts: p.v_ev ?? 0, max: 10, detail: `EV/EBIT: ${fmtX(s.ev_ebit)} · Trailing P/E: ${fmtX(s.trail_pe)}` },
+        { name: "Free Cash Flow Yield", pts: p.v_fy ?? 0, max: 10, detail: `FCF Yield: ${fmtPct(s.fcf_yield, 2)} · Div Yield: ${fmtPct(s.div_yield, 2)}` }
+      ];
+
+      function renderBars(targetId, list) {
+        const el = document.getElementById(targetId);
+        el.innerHTML = list.map(item => {
+          const pct = Math.max(0, Math.min(100, (item.pts / item.max) * 100));
+          return `
+            <div class="pillar-row">
+              <div class="pillar-top"><span>${item.name}</span><strong>${item.pts} / ${item.max}</strong></div>
+              <div class="pillar-bar"><div class="pillar-fill" style="width:${pct}%"></div></div>
+              <div class="pillar-detail">${item.detail}</div>
+            </div>`;
+        }).join("");
+      }
+
+      renderBars("bd-q-bars", qItems);
+      renderBars("bd-v-bars", vItems);
+      document.getElementById("bd-modal").classList.add("open");
+    }
+
+    function renderTable() {
+      updateFilterLabels();
+      const filtered = allStocks.filter(s => {
+        if (!selectedRegions.has(s.region)) return false;
+        if (!selectedSectors.has(s.sector)) return false;
+        if (!selectedBands.has(s.band)) return false;
+        if (onlyDefensive && !s.is_defensive) return false;
+        if (onlyNoFlags && s.flags && s.flags.length > 0) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        const va = a[sortKey];
+        const vb = b[sortKey];
+        if (va === null || va === undefined) return 1;
+        if (vb === null || vb === undefined) return -1;
+        if (typeof va === "string") return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? va - vb : vb - va;
+      });
+
+      currentFiltered = filtered;
+      document.getElementById("result-count").textContent = `Showing ${filtered.length} of ${allStocks.length} companies`;
+
+      const tbody = document.getElementById("screener-body");
+      tbody.innerHTML = "";
+      filtered.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.addEventListener("click", () => openBreakdown(s));
+
+        const roceCls = s.avg_roce >= 15 ? "good" : (s.avg_roce >= 10 ? "warn" : "bad");
+        const fcfCls = s.avg_fcf_margin >= 12 ? "good" : (s.avg_fcf_margin >= 6 ? "warn" : "bad");
+        const fyCls = s.fcf_yield >= 4 ? "good" : (s.fcf_yield >= 2 ? "warn" : "bad");
+        const peCls = (s.fwd_pe && s.sector_median_pe && s.fwd_pe <= s.sector_median_pe) ? "good" : "warn";
+        const gmCls = (s.gm_pct && s.sector_median_gm && s.gm_pct >= s.sector_median_gm) ? "good" : "warn";
+        const epsCls = s.eps_growth_pct > 0 ? "good" : (s.eps_growth_pct < 0 ? "bad" : "");
+        const ndCls = (s.nd_ebitda !== null && s.nd_ebitda <= 2.5) ? "good" : ((s.nd_ebitda !== null && s.nd_ebitda > 3.5) ? "bad" : "warn");
+        const upCls = s.upside_pct > 0 ? "good" : (s.upside_pct < 0 ? "bad" : "");
+
+        const defBadge = s.is_defensive ? `<span class="badge-def">Defensive Large-Cap</span>` : "";
+        const flagBadges = (s.flags || []).map(f => `<span class="badge-flag">${f}</span>`).join("");
+
+        tr.innerHTML = `
+          <td class="col-score">
+            <span class="score-pill ${scoreClass(s.total_score)}">${s.total_score}/100</span>
+            <div class="band-label">${s.band}</div>
+          </td>
+          <td class="col-qv">
+            <div class="main-val">Q: ${s.quality_score}/70</div>
+            <div class="sub-val">V: ${s.valuation_score}/30</div>
+          </td>
+          <td class="col-company">
+            <div class="co-title">${s.name} <span class="ticker-tag">${s.ticker}</span></div>
+            <div class="co-meta">${s.region} &middot; ${s.sector} &middot; $${s.market_cap_b}B</div>
+            <div class="badges">${defBadge}${flagBadges}</div>
+          </td>
+          <td class="col-roce">
+            <div class="main-val ${roceCls}">${fmtPct(s.avg_roce)}</div>
+            <div class="sub-val">Latest FY: ${fmtPct(s.latest_roce)}</div>
+          </td>
+          <td class="col-fcfm">
+            <div class="main-val ${fcfCls}">${fmtPct(s.avg_fcf_margin)}</div>
+            <div class="sub-val">${s.pos_fcf_years}/${s.total_fcf_years} yrs cash-positive</div>
+          </td>
+          <td class="col-fcfy">
+            <div class="main-val ${fyCls}">${fmtPct(s.fcf_yield, 2)}</div>
+            <div class="sub-val">Div: ${fmtPct(s.div_yield, 2)}</div>
+          </td>
+          <td class="col-val">
+            <div class="main-val ${peCls}">${fmtX(s.fwd_pe)} vs ${fmtX(s.sector_median_pe)}</div>
+            <div class="sub-val">EV/EBIT: ${fmtX(s.ev_ebit)}</div>
+          </td>
+          <td class="col-gm">
+            <div class="main-val ${gmCls}">${fmtPct(s.gm_pct)}</div>
+            <div class="sub-val">Trend: ${s.gm_trend}</div>
+          </td>
+          <td class="col-grow">
+            <div class="main-val ${epsCls}">EPS: ${fmtPct(s.eps_growth_pct, 1, true)}</div>
+            <div class="sub-val">Rev: ${fmtPct(s.rev_growth_pct, 1, true)}</div>
+          </td>
+          <td class="col-bs">
+            <div class="main-val ${ndCls}">${fmtX(s.nd_ebitda, 2)} ND/EBITDA</div>
+            <div class="sub-val">Int Cov: ${fmtX(s.int_cov, 1)}</div>
+          </td>
+          <td class="col-cons">
+            <div class="main-val">${s.analyst_rating || "N/A"}</div>
+            <div class="sub-val">Upside: <span class="${upCls}">${fmtSignedPct(s.upside_pct)}</span>${s.analyst_count ? ` (${s.analyst_count})` : ""}</div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function exportCSV() {
+      const headers = [
+        "Total Score", "Tier", "Quality (70)", "Valuation (30)", "Ticker", "Company",
+        "Region", "Sector", "Market Cap ($B)", "4-Yr Avg ROCE (%)", "Latest FY ROCE (%)",
+        "Avg FCF Margin (%)", "Cash-Positive Years", "Total FCF Years", "FCF Yield (%)",
+        "Dividend Yield (%)", "Forward P/E", "Sector Median P/E", "EV/EBIT",
+        "Gross Margin (%)", "Margin Trend", "EPS Growth (%)", "Revenue Growth (%)",
+        "Net Debt/EBITDA", "Interest Coverage", "Wall St. Consensus", "Upside (%)",
+        "Analyst Count", "Flags"
+      ];
+      const rows = currentFiltered.map(s => [
+        s.total_score, s.band, s.quality_score, s.valuation_score, s.ticker, s.name,
+        s.region, s.sector, s.market_cap_b, s.avg_roce ?? "", s.latest_roce ?? "",
+        s.avg_fcf_margin ?? "", s.pos_fcf_years, s.total_fcf_years, s.fcf_yield ?? "",
+        s.div_yield ?? "", s.fwd_pe ?? "", s.sector_median_pe ?? "", s.ev_ebit ?? "",
+        s.gm_pct ?? "", s.gm_trend, s.eps_growth_pct ?? "", s.rev_growth_pct ?? "",
+        s.nd_ebitda ?? "", s.int_cov ?? "", s.analyst_rating, s.upside_pct ?? "",
+        s.analyst_count ?? "", (s.flags || []).join("; ")
+      ]);
+      const csv = [headers, ...rows]
+        .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `quality-value-screener-${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPDF() {
+      const rTxt = selectedRegions.size === REGION_OPTIONS.length ? "All Regions" : [...selectedRegions].join(", ");
+      const sTxt = selectedSectors.size === sectorOptions.length ? "All Sectors" : [...selectedSectors].join(", ");
+      document.getElementById("print-meta").textContent =
+        `${datasetUpdated} · ${rTxt} · ${sTxt} · Showing ${currentFiltered.length} of ${allStocks.length} companies`;
+      window.print();
+    }
+
+    document.querySelectorAll(".ms-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const menu = document.getElementById(btn.dataset.menu);
+        const wasOpen = menu.classList.contains("open");
+        document.querySelectorAll(".ms-menu").forEach(m => m.classList.remove("open"));
+        if (!wasOpen) menu.classList.add("open");
+      });
+    });
+
+    document.querySelectorAll(".ms-menu").forEach(menu => {
+      menu.addEventListener("click", e => e.stopPropagation());
+    });
+
+    document.querySelectorAll(".ms-done").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".ms-menu").forEach(m => m.classList.remove("open"));
+      });
+    });
+
+    document.querySelectorAll(".ms-link").forEach(link => {
+      link.addEventListener("click", () => {
+        const target = link.dataset.target;
+        const isAll = link.dataset.action === "all";
+        if (target === "regions") {
+          selectedRegions = isAll ? new Set(REGION_OPTIONS) : new Set();
+          buildCheckboxes("list-regions", REGION_OPTIONS, selectedRegions, renderTable);
+        } else if (target === "sectors") {
+          selectedSectors = isAll ? new Set(sectorOptions) : new Set();
+          buildCheckboxes("list-sectors", sectorOptions, selectedSectors, renderTable);
+        } else if (target === "bands") {
+          selectedBands = isAll ? new Set(BAND_OPTIONS.map(b => b.value)) : new Set();
+          buildCheckboxes("list-bands", BAND_OPTIONS, selectedBands, renderTable);
+        }
+        renderTable();
+      });
+    });
+
+    document.getElementById("toggle-defensive").addEventListener("click", function () {
+      onlyDefensive = !onlyDefensive;
+      this.classList.toggle("active", onlyDefensive);
+      renderTable();
+    });
+
+    document.getElementById("toggle-noflags").addEventListener("click", function () {
+      onlyNoFlags = !onlyNoFlags;
+      this.classList.toggle("active", onlyNoFlags);
+      renderTable();
+    });
+
+    document.getElementById("reset-filters").addEventListener("click", () => {
+      selectedRegions = new Set(REGION_OPTIONS);
+      selectedSectors = new Set(sectorOptions);
+      selectedBands = new Set(BAND_OPTIONS.map(b => b.value));
+      onlyDefensive = false;
+      onlyNoFlags = false;
+      document.getElementById("toggle-defensive").classList.remove("active");
+      document.getElementById("toggle-noflags").classList.remove("active");
+      buildCheckboxes("list-regions", REGION_OPTIONS, selectedRegions, renderTable);
+      buildCheckboxes("list-sectors", sectorOptions, selectedSectors, renderTable);
+      buildCheckboxes("list-bands", BAND_OPTIONS, selectedBands, renderTable);
+      renderTable();
+    });
+
+    document.getElementById("export-csv").addEventListener("click", () => {
+      document.getElementById("menu-export").classList.remove("open");
+      exportCSV();
+    });
+
+    document.getElementById("export-pdf").addEventListener("click", () => {
+      document.getElementById("menu-export").classList.remove("open");
+      exportPDF();
+    });
+
+    document.querySelectorAll("thead th[data-sort]").forEach(th => {
+      th.addEventListener("click", () => {
+        const key = th.dataset.sort;
+        if (sortKey === key) sortAsc = !sortAsc;
+        else { sortKey = key; sortAsc = key === "name"; }
+        renderTable();
+      });
+    });
+
+    const helpModal = document.getElementById("help-modal");
+    const bdModal = document.getElementById("bd-modal");
+    document.getElementById("open-help").addEventListener("click", () => helpModal.classList.add("open"));
+    document.getElementById("close-help").addEventListener("click", () => helpModal.classList.remove("open"));
+    document.getElementById("close-bd").addEventListener("click", () => bdModal.classList.remove("open"));
+    helpModal.addEventListener("click", e => { if (e.target === helpModal) helpModal.classList.remove("open"); });
+    bdModal.addEventListener("click", e => { if (e.target === bdModal) bdModal.classList.remove("open"); });
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".ms-menu").forEach(m => m.classList.remove("open"));
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        helpModal.classList.remove("open");
+        bdModal.classList.remove("open");
+        document.querySelectorAll(".ms-menu").forEach(m => m.classList.remove("open"));
+      }
+    });
+
+    fetch("screener_data.json?t=" + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        allStocks = data.stocks || [];
+        datasetUpdated = `Dataset: ${data.updated_utc || "Ready"}`;
+        document.getElementById("dataset-meta").textContent = datasetUpdated;
+        sectorOptions = [...new Set(allStocks.map(s => s.sector).filter(Boolean))].sort();
+        selectedSectors = new Set(sectorOptions);
+        buildCheckboxes("list-regions", REGION_OPTIONS, selectedRegions, renderTable);
+        buildCheckboxes("list-sectors", sectorOptions, selectedSectors, renderTable);
+        buildCheckboxes("list-bands", BAND_OPTIONS, selectedBands, renderTable);
+        renderTable();
+      })
+      .catch(err => {
+        document.getElementById("dataset-meta").textContent = "Dataset: Error loading JSON";
+        console.error(err);
+      });
+  </script>
+</body>
+</html>
+"""
+
+with open("screener.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated screener.html ({len(html_content.splitlines())} lines)")
