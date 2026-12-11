@@ -565,16 +565,27 @@
       rotationSection.style.display = "block";
 
       document.getElementById("sector-grid").innerHTML = sectors.map(sec => {
+        if (sec.unavailable) {
+          return '<div class="card card-blank">' +
+            '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">N/A</span></div>' +
+            '<div class="metric-big" style="color: var(--muted);">—</div>' +
+            '<div class="sub-metric">No sector ETF data available at this time</div></div>';
+        }
         const ret = sec.returns[p] || 0;
         const flow = sec.flows[p] || 0;
         const style = getHeatStyle(ret);
-        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';">' +
+        return '<div class="card" style="background:' + style.bg + ';border-color:' + style.border + ';color:' + style.text + ';">' +
           '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">' + sec.ticker + '</span></div>' +
           '<div class="metric-big">' + (ret > 0 ? "+" : "") + ret.toFixed(2) + '%</div>' +
           '<div class="sub-metric">Est. Net Flow: <strong>' + (flow > 0 ? "+" : "") + '$' + flow.toLocaleString() + 'M</strong></div></div>';
       }).join("");
 
       document.getElementById("rotation-grid").innerHTML = sectors.map(sec => {
+        if (sec.unavailable) {
+          return '<div class="card card-blank">' +
+            '<div class="card-top"><span class="card-title">' + sec.name + '</span><span class="ticker">N/A</span></div>' +
+            '<div class="sub-metric">No rotation data available at this time</div></div>';
+        }
         const ret = sec.returns[p] || 0;
         const flow = sec.flows[p] || 0;
         const agrees = (ret >= 0 && flow >= 0) || (ret < 0 && flow < 0);
@@ -587,6 +598,7 @@
           '<span class="signal-pill ' + (agrees ? "sig-agree" : "sig-diverge") + '">' + label + '</span></div>';
       }).join("");
     }
+
 
     document.getElementById("market-pills").addEventListener("click", e => {
       if (!e.target.classList.contains("pill")) return;
